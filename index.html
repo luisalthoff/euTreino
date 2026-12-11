@@ -28,7 +28,9 @@
         </button>
         <h1>Agenda1.8</h1>
         <div class="top-bar-right">
-          <button type="button" id="btn-help" class="icon-btn" title="Ajuda">?</button>
+          <!-- button type="button" id="btn-help" class="icon-btn" title="Ajuda">
+            <img src="img/help.png" class="header-icon">
+          </button -->
           <button type="button" id="btn-toggle-calendar" class="icon-btn" title="Alternar Calendário">
             <img src="img/day.png" alt="Alternar visualização" class="header-icon">
           </button>
@@ -37,7 +39,7 @@
 
       <div class="main-content">
         <div class="calendar-controls">
-          <button type="button" id="btn-today" class="month-picker"><span id="month-label">November 2026 &gt;</span></button>
+          <button type="button" id="btn-today" class="month-picker"><span id="month-label">November 2026</span></button>
           <div class="nav-arrows">
             <button type="button" id="btn-prev-month">&lt;</button>
             <button type="button" id="btn-next-month">&gt;</button>
@@ -116,10 +118,12 @@
       </header>
       <div class="main-content scroll-pad">
         <div class="info-avatar-row">
-          <div class="avatar-circle large">👤</div>
+          
+          <div class="foto-cards" id="info-foto" role="img" aria-label="Client icon"></div>
+      
           <label class="color-picker-btn" id="info-color-btn" title="Escolher cor do aluno">
             <input type="color" id="info-color-input" value="#00B2E3" />
-            <span class="color-wheel-ring"></span>
+            <!--span class="color-wheel-ring"></span-->
           </label>
         </div>
         <input type="text" id="info-name" class="form-input" placeholder="Nome" />

@@ -1,6 +1,5 @@
 :root {
   --orange: #ff7a00;
-  --novoLaranja: #ff8100;
   --teal: #4b67fa;
   --cyan: #00b2e3;
   --text: #222222;
@@ -20,13 +19,17 @@
   font-weight: 300;
 }
 
-html, body {
+html, body 
+{
   height: 100%;
   margin: 0;
   padding: 0;
   background: var(--orange);
   overflow: hidden;
+  scrollbar-width: none;
 }
+
+html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
 .app-shell {
   position: fixed;
@@ -45,7 +48,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding-inline: 10px;
   min-height: 54px;
   flex-shrink: 0;
   position: relative;
@@ -78,7 +81,7 @@ html, body {
 }
 
 .top-bar h1 {
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   
 }
 .icon-btn, .text-btn {
@@ -87,7 +90,6 @@ html, body {
   color: #fff;
   font-size: 1.05rem;
   cursor: pointer;
-  padding: 4px 6px;
 }
 
 .plus-circle {
@@ -194,7 +196,14 @@ html, body {
   flex: 1;
   overflow-y: auto;
   padding: 10px 14px;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
 }
+
+.timeline::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, and Opera */
+}
+
 .hour-row {
   display: flex;
   align-items: flex-start;
@@ -223,18 +232,18 @@ html, body {
   gap: 10px;
 }
 .session-pill {
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: 12px;
   font-size: 0.98rem;
   color: #111;
   box-shadow: 0 2px 5px rgba(0,0,0,0.12);
-  min-width: 110px;
+  width: fit-content;
 }
 .status-dot-btn {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1px solid #d1d1d6;
+  border: 3px solid;
   cursor: pointer;
   box-shadow: inset 0 2px 3px rgba(255,255,255,0.6), 0 1px 3px rgba(0,0,0,0.2);
 }
@@ -419,24 +428,7 @@ html, body {
 .card-main-row h3 {
   font-size: 1.5rem;
 }
-.avatar-circle {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: rgba(0,0,0,0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.8rem;
-  overflow: hidden;
-}
-.avatar-circle.large {
-  width: 82px;
-  height: 82px;
-  background: var(--teal);
-  color: #fff;
-  font-size: 2.4rem;
-}
+
 .card-days-row {
   display: flex;
   justify-content: space-between;
@@ -492,10 +484,10 @@ html, body {
 .color-wheel-ring {
   width: 18px;
   height: 18px;
-  border-radius: 50%;
-  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
-  border: 2px solid #ffffff;
-  pointer-events: none;
+  /*border-radius: 10%;
+  /*background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+  border: 2px solid #ffffff;*/
+  pointer-events: all;
 }
 
 .swatch.active {
@@ -609,13 +601,6 @@ html, body {
   padding: 8px;
 }
 
-.fechamento-group {
-  border-radius: 12px;
-  overflow: hidden;
-  margin-bottom: 12px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-  background: #fff;
-}
 .fechamento-bar {
   padding: 12px 16px;
   display: flex;
@@ -749,7 +734,7 @@ input:checked + .slider:before {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 10px;
+  padding: 1px;
   font-size: 0.95rem;
   margin-bottom: 12px;
 }
@@ -797,15 +782,41 @@ input:checked + .slider:before {
 }
 .nav-label {
   font-size: 0.6rem;
-  color: black;
 }
 
 .header-icon {
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
   border-radius: 6px;
 }
+
+.foto-icon 
+{
+  width: 100px;
+  height: 100px;
+  background-color: #848289;
+  -webkit-mask: url('/img/foto.png') no-repeat center / contain;
+  mask: url('/img/foto.png') no-repeat center / contain;
+}
+
+.foto-cards 
+{
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+
+  -webkit-mask-image: url('/img/foto.png');
+  mask-image: url('/img/foto.png');
+  
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
 .cal-toggle-icon {
   width: 24px;
   height: 24px;
@@ -870,27 +881,46 @@ input:checked + .slider:before {
   gap: 10px;
 }
 .pay-badge {
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.72rem;
-  
-  letter-spacing: 0.4px;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  font-size: 1.25rem;
+  line-height: 1;
   cursor: pointer;
-  border: 1.5px solid rgba(0, 0, 0, 0.25);
-  transition: transform 0.12s ease, background 0.2s ease;
 }
 .pay-badge:active {
-  transform: scale(0.95);
+  transform: scale(0.9);
 }
-.pay-badge.unpaid {
-  background: rgba(255, 255, 255, 0.85);
-  color: #333;
-}
-.pay-badge.paid {
-  background: #1e9e3a;
-  color: #ffffff;
-  border-color: #167a2c;
-}
+
 .fechamento-group.is-paid .fechamento-bar {
   opacity: 0.82;
+}
+
+.fechamento-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.fechamento-row .pay-badge {
+  margin-top: 10px; /* Centers the emoji vertically with the top bar even when details expand */
+  flex-shrink: 0;
+}
+
+.fechamento-group {
+  flex: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  background: #fff;
+}
+
+.bar-chevron {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.fechamento-group.is-open .bar-chevron {
+  transform: rotate(90deg);
 }

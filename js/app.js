@@ -32,11 +32,11 @@ const state = {
   isCalendarCollapsed: false,
   editingClientId: null,
   selectedColor: '#00B2E3',
-  fechamentoMode: 'mes', // 'mes' | 'ano' | 'datas'
+ fechamentoMode: 'mes', // 'mes' | 'ano' | 'datas'
   fechamentoMonth: 10,
   fechamentoYear: 2026,
-  activeMsgKey: null
-};
+  expandedFechamentoKeys: new Set(),
+  activeMsgKey: null};
 
 // ============================================================================
 // 3. INITIALIZATION & DATA LOADING
@@ -174,6 +174,28 @@ function populatePriceSelects() {
 // ============================================================================
 // 5. AGENDA & COLLAPSIBLE CALENDAR
 // ============================================================================
+
+function updateAgendaHeader() {
+  const titleEl = document.querySelector('#view-agenda .top-bar h1');
+  const controlsEl = document.querySelector('.calendar-controls');
+
+  if (controlsEl) {
+    controlsEl.style.display = state.isCalendarCollapsed ? 'none' : 'flex';
+  }
+
+  if (titleEl) {
+    if (state.isCalendarCollapsed) {
+      const d = state.selectedDate;
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yy = String(d.getFullYear()).slice(-2);
+      titleEl.innerHTML = `Agenda <small style="font-size: 0.85rem; opacity: 0.9;">- ${dd}/${mm}/${yy}</small>`;
+    } else {
+      titleEl.textContent = 'Agenda';
+    }
+  }
+}
+
 function setupAgendaControls()
 {
   document.getElementById('btn-toggle-calendar').addEventListener('click', (e) => {
@@ -183,6 +205,7 @@ function setupAgendaControls()
     if (img) {
       img.src = state.isCalendarCollapsed ? 'img/cal.png' : 'img/day.png';
     }
+    updateAgendaHeader();
   });
 
   document.getElementById('btn-prev-month').addEventListener('click', () => {
@@ -197,18 +220,20 @@ function setupAgendaControls()
     renderCalendar();
   });
 
-  document.getElementById('btn-today').addEventListener('click', () => {
+  document.getElementById('btn-today').addEventListener('click', () =>
+  {
     const today = new Date();
     state.selectedDate = today;
     state.viewYear = today.getFullYear();
     state.viewMonth = today.getMonth();
     renderCalendar();
     renderAgendaTimeline();
+    updateAgendaHeader();
   });
 
-  document.getElementById('btn-help').addEventListener('click', () => {
-    alert('Legenda de Presença:\n⚪️ Pendente\n🟢 Aula Realizada (Cobrada)\n🔵 Falta com Aviso (R$ 0 - Reposição)\n🔴 Falta sem Aviso (Cobrada)\n🟣 Aula Avulsa');
-  });
+  //document.getElementById('btn-help').addEventListener('click', () => {
+  //  alert('Legenda de Presença:\n⚪️ Pendente\n🟢 Aula Realizada (Cobrada)\n🔵 Falta com Aviso (R$ 0 - Reposição)\n🔴 Falta sem Aviso (Cobrada)\n🟣 Aula Avulsa');
+  //});
 }
 
 function renderCalendar() {
@@ -226,7 +251,7 @@ function renderCalendar() {
   weekdaysEl.innerHTML = headers.map(h => `<span>${h}</span>`).join('');
 
   const monthName = new Date(state.viewYear, state.viewMonth).toLocaleString('en-US', { month: 'long' });
-  document.getElementById('month-label').textContent = `${monthName} ${state.viewYear} >`;
+  document.getElementById('month-label').textContent = `${monthName} ${state.viewYear}`;
 
   gridEl.innerHTML = '';
   const firstDayOfMonth = new Date(state.viewYear, state.viewMonth, 1).getDay();
@@ -256,6 +281,7 @@ function renderCalendar() {
       state.selectedDate = dateObj;
       renderCalendar();
       renderAgendaTimeline();
+      updateAgendaHeader();
     });
     gridEl.appendChild(cell);
   }
@@ -307,7 +333,7 @@ function renderAgendaTimeline()
     });
 
   // Render hourly slots 06:00 to 21:00
-  for (let h = 6; h <= 21; h++) {
+  for (let h = 6; h <= 23; h++) {
     const hourPrefix = String(h).padStart(2, '0');
     const hourLabel = `${hourPrefix}:00`;
     const slotSessions = sessions.filter(s => s.time.startsWith(hourPrefix + ':'));
@@ -321,15 +347,20 @@ function renderAgendaTimeline()
       const item = document.createElement("div");
       item.className = "session-item";
 
-      // Vertical duration: 45 min = 3/4 of the 54px 1-hour slot (38px), 60 min = full slot
+      // Vertical duration: 45 min = 36px, 60 min = 46px
       const textColor = getContrastColor(sess.color);
       const pillStyle = is45Min
-        ? `background:${sess.color}; color:${textColor}; height:36px; padding:4px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;`
-        : `background:${sess.color}; color:${textColor}; min-height:46px; display:flex; align-items:center; justify-content:space-between; gap:10px;`;
+        ? `background:${sess.color}; color:${textColor}; height:36px; padding:4px 16px; display:flex; align-items:center;`
+        : `background:${sess.color}; color:${textColor}; min-height:46px; display:flex; align-items:center;`;
 
-      item.innerHTML = `<div class="session-pill" style="${pillStyle}"><span>${sess.name} ${sess.time.endsWith(":00") ? '' : `<small>(${sess.time})</small>`}</span><button type="button" class="status-dot-btn dot-${sess.status}" title="Alterar status"></button></div>`;
+      item.innerHTML = `
+        <div class="session-pill" style="${pillStyle}">
+          <span>${sess.name} ${sess.time.endsWith(":00") ? '' : `<small>(${sess.time})</small>`}</span>
+        </div>
+        <button type="button" class="status-dot-btn dot-${sess.status}" title="Alterar status"></button>
+      `;
+
       const dotBtn = item.querySelector(".status-dot-btn");
-      
       dotBtn.addEventListener("click", (e) =>
       {
         e.stopPropagation();
@@ -399,7 +430,7 @@ async function toggleSessionStatus(sess, isoDate) {
 // 6. AULA AVULSA (DEMO / MAKE-UP CLASS WITH DUAL WHEELS)
 // ============================================================================
 const WHEEL_TIMES = [];
-for (let h = 6; h <= 21; h++) {
+for (let h = 6; h <= 23; h++) {
   ['00', '15', '30', '45'].forEach(m => WHEEL_TIMES.push(`${String(h).padStart(2, '0')}:${m}`));
 }
 const WHEEL_PRICES = Array.from({ length: 61 }, (_, i) => i * 5); // R$ 0 to R$ 300
@@ -453,13 +484,15 @@ function setupAvulsaControls() {
 
   document.getElementById('btn-cancel-avulsa').addEventListener('click', () => showView('view-agenda'));
 
-  document.getElementById('btn-save-avulsa').addEventListener('click', async () => {
+  document.getElementById('btn-save-avulsa').addEventListener('click', async () =>
+  {
     const guestName = document.getElementById('avulsa-name-input').value.trim();
     if (!guestName) return alert('Digite ou selecione um nome.');
 
     const selectedClientId = document.getElementById('avulsa-client-select').value || null;
     const chosenTime = getWheelValue(timeCol, WHEEL_TIMES);
     const chosenPrice = getWheelValue(priceCol, WHEEL_PRICES);
+    const tempId = `temp_${crypto.randomUUID()}`;
 
     const newRecord = {
       client_id: selectedClientId,
@@ -470,10 +503,19 @@ function setupAvulsaControls() {
       status: 'avulsa'
     };
 
-    const { data } = await sb.from('single_classes').insert(newRecord).select().single();
-    state.singleClasses.push(data || newRecord);
+    state.singleClasses.push({ id: tempId, ...newRecord });
     showView('view-agenda');
     renderAgendaTimeline();
+
+    const { data, error } = await sb.from('single_classes').insert(newRecord).select().single();
+    if (error) {
+      state.singleClasses = state.singleClasses.filter(sc => sc.id !== tempId);
+      renderAgendaTimeline();
+      alert('Erro ao salvar aula avulsa. Verifique sua conexão.');
+    } else if (data) {
+      const idx = state.singleClasses.findIndex(sc => sc.id === tempId);
+      if (idx >= 0) state.singleClasses[idx] = data;
+    }
   });
 }
 
@@ -489,6 +531,7 @@ function renderClientesList() {
   container.innerHTML = state.clients.map(client => {
     const colsHtml = days.map(d => `<div> ${d} <span>${client.weekly_schedule?.[d] || ''}</span> </div>`).join('');
     const textColor = getContrastColor(client.card_color);
+
     return `<div class="client-swipe-container" data-id="${client.id}">
       <button type="button" class="client-delete-action" data-id="${client.id}">Delete</button>
       <div class="client-card-wrap" data-id="${client.id}">
@@ -496,7 +539,8 @@ function renderClientesList() {
           <div class="card-top-badge" style="background:${client.card_color}"></div>
           <div class="card-main-row">
             <h3>${client.name}</h3>
-            <div class="avatar-circle">👤</div>
+            <div class="foto-cards" style="background:${textColor};" role="img" aria-label="Client icon">
+            </div>
           </div>
           <div class="card-days-row">${colsHtml}</div>
         </div>
@@ -574,13 +618,22 @@ function renderClientesList() {
     });
   });
 
-  container.querySelectorAll('.client-delete-action').forEach(delBtn => {
+  container.querySelectorAll('.client-delete-action').forEach(delBtn =>
+  {
     delBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const id = delBtn.dataset.id;
-      await sb.from('clients').delete().eq('id', id);
+      const previousClients = [...state.clients];
+
       state.clients = state.clients.filter(c => c.id !== id);
       renderAll();
+
+      const { error } = await sb.from('clients').delete().eq('id', id);
+      if (error) {
+        state.clients = previousClients;
+        renderAll();
+        alert('Erro ao excluir aluno. Verifique sua conexão.');
+      }
     });
   });
 }
@@ -590,7 +643,8 @@ function openInfoScreen(clientId = null)
 {
   state.editingClientId = clientId;
   const client = clientId ? state.clients.find(c => c.id === clientId) : null;
-
+  const foto = document.getElementById('info-foto');
+  
   document.getElementById('info-name').value = client ? client.name : '';
   document.getElementById('info-phone').value = client ? (client.phone || '') : '';
   document.getElementById('info-rate').value = client ? client.hourly_rate : state.settings.default_price;
@@ -601,6 +655,7 @@ function openInfoScreen(clientId = null)
   const colorBtn = document.getElementById('info-color-btn');
   colorInput.value = state.selectedColor;
   colorBtn.style.background = state.selectedColor;
+  foto.style.background = state.selectedColor;
 
   // Render weekday toggles + time inputs
   const days = state.settings.show_weekends
@@ -629,11 +684,14 @@ function setupClientInfoControls()
 {
   document.getElementById('btn-add-client').addEventListener('click', () => openInfoScreen(null));
 
+  const foto = document.getElementById('info-foto');
   const colorInput = document.getElementById('info-color-input');
   const colorBtn = document.getElementById('info-color-btn');
   colorInput.addEventListener('input', (e) => {
     state.selectedColor = e.target.value;
     colorBtn.style.background = state.selectedColor;
+    foto.style.background = state.selectedColor;
+
   });
 
   // Auto-save when '<' is tapped if name is present; discard all changes if name is empty
@@ -666,18 +724,43 @@ function setupClientInfoControls()
       weekly_schedule
     };
 
-    if (state.editingClientId) {
-      await sb.from('clients').update(payload).eq('id', state.editingClientId);
-      const idx = state.clients.findIndex(c => c.id === state.editingClientId);
+    // === NEW OPTIMISTIC SAVE CODE STARTS HERE ===
+    const editingId = state.editingClientId;
+    const previousClients = structuredClone(state.clients);
+    const tempId = `temp_${crypto.randomUUID()}`;
+
+    // 1. Update local state & navigate back immediately (0ms lag)
+    if (editingId) {
+      const idx = state.clients.findIndex(c => c.id === editingId);
       if (idx >= 0) state.clients[idx] = { ...state.clients[idx], ...payload };
     } else {
-      const { data } = await sb.from('clients').insert(payload).select().single();
-      state.clients.push(data || { id: crypto.randomUUID(), ...payload });
+      state.clients.push({ id: tempId, ...payload });
     }
 
     state.editingClientId = null;
     showView('view-clientes');
     renderAll();
+
+    // 2. Sync with Supabase in the background (and rollback on error)
+    if (editingId) {
+      const { error } = await sb.from('clients').update(payload).eq('id', editingId);
+      if (error) {
+        state.clients = previousClients;
+        renderAll();
+        alert('Erro ao atualizar aluno. Verifique sua conexão.');
+      }
+    } else {
+      const { data, error } = await sb.from('clients').insert(payload).select().single();
+      if (error) {
+        state.clients = previousClients;
+        renderAll();
+        alert('Erro ao salvar novo aluno. Verifique sua conexão.');
+      } else if (data) {
+        const idx = state.clients.findIndex(c => c.id === tempId);
+        if (idx >= 0) state.clients[idx] = data;
+        renderAll();
+      }
+    }
   });
 }
 
@@ -752,7 +835,10 @@ function matchesFilterDate(dateStr)
 }
 
 async function toggleClientMonthPayments(clientKey, monthItemsMap, markPaid) {
-  const entries = Object.entries(monthItemsMap); // [ ['2026-11', 150], ... ]
+  const entries = Object.entries(monthItemsMap);
+  const nowISO = markPaid ? new Date().toISOString() : null;
+  const previousPayments = structuredClone(state.payments); // Snapshot for rollback
+  const recordsToUpsert = [];
 
   for (const [periodKey, amount] of entries) {
     const existingIdx = state.payments.findIndex(
@@ -761,9 +847,9 @@ async function toggleClientMonthPayments(clientKey, monthItemsMap, markPaid) {
     const record = {
       client_key: clientKey,
       period_key: periodKey,
-      amount: amount,
+      amount,
       paid: markPaid,
-      paid_at: markPaid ? new Date().toISOString() : null
+      paid_at: nowISO
     };
 
     if (existingIdx >= 0) {
@@ -771,17 +857,21 @@ async function toggleClientMonthPayments(clientKey, monthItemsMap, markPaid) {
     } else {
       state.payments.push(record);
     }
-
-    const { error } = await sb
-      .from('payments')
-      .upsert(record, { onConflict: 'client_key,period_key' });
-
-    if (error) {
-      console.error('Erro ao salvar pagamento no Supabase:', error.message);
-    }
+    recordsToUpsert.push(record);
   }
 
-  renderFechamento();
+  renderFechamento(); // Instant UI update
+
+  const { error } = await sb
+    .from('payments')
+    .upsert(recordsToUpsert, { onConflict: 'client_key,period_key' });
+
+  if (error) {
+    console.error('Erro ao salvar pagamento no Supabase:', error.message);
+    state.payments = previousPayments; // Rollback on failure
+    renderFechamento();
+    alert('Não foi possível salvar o pagamento. Verifique sua conexão.');
+  }
 }
 
 function renderFechamento() {
@@ -878,24 +968,59 @@ function renderFechamento() {
 
   const groupsHtml = groups.map((g, idx) => {
     g.items.sort((a, b) => a.date.localeCompare(b.date));
-    const linesHtml = g.items.map(it => `<div class="fechamento-line"> <div class="line-left"> <span class="mini-dot dot-${it.status}"></span> <span>${formatDateBR(it.date)}</span> </div> <span>${it.amount > 0 ? `R$ ${it.amount}` : '0'}</span> </div>`).join('');
+    const linesHtml = g.items.map(it => `
+      <div class="fechamento-line">
+        <div class="line-left">
+          <span class="mini-dot dot-${it.status}"></span>
+          <span>${formatDateBR(it.date)}</span>
+        </div>
+        <span>${it.amount > 0 ? `R$ ${it.amount}` : '0'}</span>
+      </div>`).join('');
+
+    // Find the most recent paid_at date across ALL recorded payments for this client
+    let paidAtLabel = '';
+    const clientPaidDates = state.payments
+      .filter(p => p.client_key === g.key && p.paid && p.paid_at)
+      .map(p => p.paid_at)
+      .sort((a, b) => new Date(a) - new Date(b));
+
+    const latestPaidAt = clientPaidDates[clientPaidDates.length - 1];
+    if (latestPaidAt)
+    {
+      const dt = new Date(latestPaidAt);
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const yy = String(dt.getFullYear()).slice(-2);
+      paidAtLabel = `último pgto: ${dd}/${mm}/${yy}`; // Or keep `pago em ${dd}/${mm}/${yy}`
+    }
+
     const badgeClass = g.isPaid ? 'pay-badge paid' : 'pay-badge unpaid';
-    const badgeLabel = g.isPaid ? 'PAGO ✓' : 'PENDENTE';
+    const badgeLabel = g.isPaid ? '✅' : '🅾️';
     const textColor = getContrastColor(g.color);
-    return `<div class="fechamento-group ${g.isPaid ? 'is-paid' : ''}">
-      <div class="fechamento-bar" style="background:${g.color}; color:${textColor};" data-idx="${idx}">
-        <span class="bar-main-text">R$ ${g.total} &nbsp;&nbsp; ${g.name}</span>
-        <div class="bar-right-actions">
-          <button type="button" class="${badgeClass}" data-idx="${idx}" title="Marcar como pago/pendente">${badgeLabel}</button>
-          <span>&gt;</span>
+    const isExpanded = state.expandedFechamentoKeys.has(g.key);
+
+    return `<div class="fechamento-row">
+      <div class="fechamento-group ${g.isPaid ? 'is-paid' : ''} ${isExpanded ? 'is-open' : ''}">
+        <div class="fechamento-bar" style="background:${g.color}; color:${textColor};" data-idx="${idx}">
+          <span class="bar-main-text">R$ ${g.total} &nbsp;&nbsp; ${g.name}</span>
+          <div class="bar-right-actions">
+            <span class="bar-chevron">&gt;</span>
+          </div>
+        </div>
+        <div class="fechamento-details ${isExpanded ? 'open' : ''}" id="f-det-${idx}">
+          <div class="details-top-row">
+            <button type="button" class="share-whatsapp-btn" data-idx="${idx}" title="Enviar resumo no WhatsApp">📤</button>
+            ${paidAtLabel ? `<span class="paid-date-label">${paidAtLabel}</span>` : ''}
+          </div>
+          ${linesHtml}
         </div>
       </div>
+      <button type="button" class="${badgeClass}" data-idx="${idx}" title="Marcar como pago/pendente">${badgeLabel}</button>
     </div>`;
   }).join('');
 
   listEl.innerHTML = summaryHtml + groupsHtml;
 
-    // Replace the bottom click listeners inside renderFechamento() with:
   listEl.querySelectorAll('.pay-badge').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -907,8 +1032,21 @@ function renderFechamento() {
   listEl.querySelectorAll('.fechamento-bar').forEach(bar => {
     bar.addEventListener('click', (e) => {
       if (e.target.closest('.pay-badge')) return;
-      const det = document.getElementById(`f-det-${bar.dataset.idx}`);
-      if (det) det.classList.toggle('open');
+      const idx = Number(bar.dataset.idx);
+      const grp = groups[idx];
+      const groupEl = bar.closest('.fechamento-group');
+      const det = document.getElementById(`f-det-${idx}`);
+
+      if (det && groupEl) {
+        const willOpen = !det.classList.contains('open');
+        det.classList.toggle('open', willOpen);
+        groupEl.classList.toggle('is-open', willOpen);
+        if (willOpen) {
+          state.expandedFechamentoKeys.add(grp.key);
+        } else {
+          state.expandedFechamentoKeys.delete(grp.key);
+        }
+      }
     });
   });
 
