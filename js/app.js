@@ -118,12 +118,12 @@ function setupNavigation()
       document.querySelectorAll('.nav-item').forEach(b => {
         b.classList.remove('active');
         const img = b.querySelector('img');
-        if (img && b.dataset.icon) img.src = `img/${b.dataset.icon}0.png`;
+        if (img && b.dataset.icon) img.src = `img/${b.dataset.icon}0.svg`;
       });
 
       btn.classList.add('active');
       const activeImg = btn.querySelector('img');
-      if (activeImg && btn.dataset.icon) activeImg.src = `img/${btn.dataset.icon}1.png`;
+      if (activeImg && btn.dataset.icon) activeImg.src = `img/${btn.dataset.icon}1.svg`;
 
       const target = btn.dataset.target;
       showView(target);
