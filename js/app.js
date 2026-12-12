@@ -499,7 +499,7 @@ function setupAvulsaControls()
     const client = state.clients.find(c => c.id === e.target.value);
     if (client) {
       document.getElementById('avulsa-name-input').value = client.name;
-      setWheelValue(priceCol, WHEEL_PRICES, 0);
+      setWheelValue(priceCol, WHEEL_PRICES, 150);
     }
   });
 

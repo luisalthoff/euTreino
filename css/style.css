@@ -355,21 +355,22 @@ Calendar Controls & Collapsible Grid
 .dual-wheel-card {
   display: flex;
   justify-content: space-around;
-  border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 16px 8px;
+  padding: 0;
 }
+
 .wheel-group {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 45%;
+  margin-top: 30px;
 }
+
 .wheel-title {
-  font-size: 0.72rem;
-  
+  font-size: 0.72rem;  
   color: var(--cor2);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 /* iOS Scroll-Snap Wheel Picker */
