@@ -86,7 +86,6 @@ function openDayTimeWheel(row)
   const dayName = row.dataset.day;
   const currentTime = row.dataset.time || '12:00';
 
-  document.getElementById('time-wheel-day-label').textContent = dayName;
   const timeModal = document.getElementById('time-wheel-modal');
   const sharedWheelCol = document.getElementById('shared-day-wheel-col');
 
@@ -737,9 +736,6 @@ function openInfoScreen(clientId = null)
     : ['SEG', 'TER', 'QUA', 'QUI', 'SEX'];
   const sched = client?.weekly_schedule || {};
 
-
-
-
   const box = document.getElementById('info-weekdays-box');
 
   box.innerHTML = days.map(day => {
@@ -816,18 +812,25 @@ function setupClientInfoControls()
     if (!state.activeScheduleRow) return;
     const picked = getWheelValue(sharedWheelCol, WHEEL_TIMES, 36);
     state.activeScheduleRow.dataset.time = picked;
+
     const badge = state.activeScheduleRow.querySelector('.day-time-badge');
     if (badge) badge.textContent = picked;
+
+    highlightCenterWheelItem(sharedWheelCol, picked);
   });
 
-  // Tapping outside the white card closes the modal and keeps the chosen time
+  // Tapping outside closes the modal and resets the badge color back to var(--text)
   timeModal.addEventListener('click', (e) => {
     if (e.target === timeModal) {
+      if (state.activeScheduleRow) {
+        const badge = state.activeScheduleRow.querySelector('.day-time-badge');
+        if (badge) badge.classList.remove('editing');
+      }
       timeModal.classList.add('hidden');
       state.activeScheduleRow = null;
     }
   });
-
+  
   // Auto-save when '<' is tapped if name is present; discard all changes if name is empty
   document.getElementById('btn-back-info').addEventListener('click', async () => {
     const name = document.getElementById('info-name').value.trim();
@@ -848,7 +851,6 @@ function setupClientInfoControls()
         weekly_schedule[row.dataset.day] = row.dataset.time || '12:00';
       }
     });
-
 
     const payload = {
       name,
@@ -898,6 +900,37 @@ function setupClientInfoControls()
     }
   });
 }
+
+function openDayTimeWheel(row)
+{
+  // Remove highlight from any previously active badge first
+  document.querySelectorAll('.day-time-badge.editing').forEach(b => b.classList.remove('editing'));
+
+  state.activeScheduleRow = row;
+  const dayName = row.dataset.day;
+  const currentTime = row.dataset.time || '12:00';
+
+  const badge = row.querySelector('.day-time-badge');
+  if (badge) badge.classList.add('editing');
+
+  document.getElementById('time-wheel-day-label').textContent = dayName;
+  const timeModal = document.getElementById('time-wheel-modal');
+  const sharedWheelCol = document.getElementById('shared-day-wheel-col');
+
+  timeModal.classList.remove('hidden');
+  requestAnimationFrame(() => {
+    setWheelValue(sharedWheelCol, WHEEL_TIMES, currentTime, 36);
+    highlightCenterWheelItem(sharedWheelCol, currentTime);
+  });
+}
+
+function highlightCenterWheelItem(colEl, activeVal)
+{
+  colEl.querySelectorAll('.wheel-item').forEach(item => {
+    item.classList.toggle('active-slot', item.dataset.val === activeVal);
+  });
+}
+
 
 // ============================================================================
 // 8. FECHAMENTO & WHATSAPP RECEIPT IMAGE GENERATOR
