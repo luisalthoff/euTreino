@@ -172,8 +172,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 }
 
 .calendar-wrapper {
-  padding: 0 12px 8px;
-  border-bottom: 1px solid var(--border);
+  padding: 0 12px 30px;
   max-height: 310px;
   overflow: hidden;
   transition: max-height 0.28s ease, opacity 0.2s ease, padding 0.28s ease;
