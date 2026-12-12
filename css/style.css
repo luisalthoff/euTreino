@@ -1,7 +1,6 @@
 :root {
   --cor1: #ACC7B4;
   --cor2: #be38f3;
-  --cyan: #00b2e3;
   --text: #222222;
   --muted: #8e8e93;
   --border: #e5e5ea;
@@ -302,7 +301,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 .combo-input-wrap select {
   border: none;
   background: transparent;
-  color: var(--teal);
+  color: var(--cor2);
   font-size: 1.1rem;
   
   outline: none;
@@ -325,7 +324,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 .wheel-title {
   font-size: 0.72rem;
   
-  color: var(--teal);
+  color: var(--cor2);
   margin-bottom: 8px;
 }
 
@@ -521,7 +520,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 .inline-select {
   border: none;
   background: transparent;
-  color: var(--teal);
+  color: var(--cor2);
   font-size: 1rem;
   
   outline: none;
@@ -541,7 +540,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 .day-pill-btn {
   border: none;
   background: transparent;
-  color: var(--teal);
+  color: var(--cor2);
   
   font-size: 0.95rem;
   padding: 6px 14px;
@@ -549,7 +548,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   cursor: pointer;
 }
 .day-pill-btn.active {
-  background: var(--teal);
+  background: var(--cor2);
   color: #fff;
 }
 .day-time-input {
@@ -579,7 +578,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   cursor: pointer;
 }
 .seg-btn.active {
-  background: var(--teal);
+  background: var(--cor2);
   color: #fff;
 }
 .filter-panel {
@@ -622,7 +621,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 .share-whatsapp-btn {
   background: none;
   border: none;
-  color: var(--teal);
+  color: var(--cor2);
   font-size: 1.35rem;
   cursor: pointer;
   margin-bottom: 8px;
@@ -668,7 +667,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   border: none;
   text-align: right;
   font-size: 0.95rem;
-  color: var(--teal);
+  color: var(--cor2);
   
   outline: none;
 }
@@ -754,7 +753,7 @@ input:checked + .slider:before {
   cursor: pointer;
 }
 .btn-primary {
-  background: var(--teal);
+  background: var(--cor2);
   color: #fff;
 }
 
@@ -787,7 +786,7 @@ input:checked + .slider:before {
   cursor: pointer;
 }
 .nav-item.active {
-  color: var(--teal);
+  color: var(--cor2);
 }
 .nav-icon {
   font-size: 2.0rem;
