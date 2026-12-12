@@ -1118,14 +1118,9 @@ CLIENTS INFO PHONE PICKER
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   cursor: pointer;
   padding: 2px 4px;
-}
-
-.flag-arrows {
-  font-size: 0.9rem;
-  color: var(--muted);
 }
 
 .country-dropdown {
@@ -1180,9 +1175,4 @@ CLIENTS INFO PHONE PICKER
 .country-label {
   flex: 1;
   line-height: 1.25;
-}
-
-.chevron-down
-{
-  height: 8px;
 }
