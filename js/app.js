@@ -10,8 +10,8 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // ============================================================================
 const DAY_KEYS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
 const MONTH_SHORT = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
-const STATUS_CYCLE = ['pending', 'attended', 'excused', 'unexcused']; // ⚪️ -> 🟢 -> 🔵 -> 🔴
-
+const STATUS_CYCLE = [ 'pending', 'attended', 'excused', 'unexcused' ]; // ⚪️ -> 🟢 -> 🔵 -> 🔴
+const DEFAULT_COLORS = {cor1: getCssVar('--cor1'), cor2: getCssVar('--cor2'), cor3: getCssVar('--cor3')};
 const today = new Date();
 
 const state =
@@ -24,7 +24,8 @@ const state =
     class_duration: 60,
     show_weekends: false,
     fechamento_msg: 'Obrigada! ☺️🙏 Bora pra mais um mês!!',
-    birthday_msg: 'Feliz aniversário! 🎉🎂 Tudo de bom hoje e sempre!'
+    birthday_msg: 'Feliz aniversário! 🎉🎂 Tudo de bom hoje e sempre!',
+    ...DEFAULT_COLORS
   },
   clients: [],
   attendanceLogs: [],
@@ -90,7 +91,14 @@ function renderAll() {
 // ============================================================================
 // 4. NAVIGATION & HELPERS
 // ============================================================================
-function showView(viewId) {
+
+function getCssVar(name)
+{
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function showView(viewId)
+{
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById(viewId).classList.add('active');
 
@@ -1255,6 +1263,20 @@ function setupAjustesControls()
     if (state.activeMsgKey) saveSettings({ [state.activeMsgKey]: textarea.value });
     modal.classList.add('hidden');
   });
+
+  const resetColorsBtn = document.getElementById('btn-reset-colors');
+  if (resetColorsBtn) {
+    resetColorsBtn.addEventListener('click', async () => {
+      const root = document.documentElement.style;
+      ['--cor1', '--cor1-text', '--cor2', '--cor2-text', '--cor3'].forEach(prop => {
+        root.removeProperty(prop);
+      });
+
+    state.settings = { ...state.settings, ...DEFAULT_COLORS };
+    applyThemeColors();
+    await saveSettings(DEFAULT_COLORS);
+  });
+}
 }
 
 // Start App
