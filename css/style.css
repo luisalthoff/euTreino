@@ -796,8 +796,8 @@ input:checked + .slider:before {
   width: 100px;
   height: 100px;
   background-color: #848289;
-  -webkit-mask: url('/img/foto.png') no-repeat center / contain;
-  mask: url('/img/foto.png') no-repeat center / contain;
+  -webkit-mask: url('../img/foto.png') no-repeat center / contain;
+  mask: url('../img/foto.png') no-repeat center / contain;
 }
 
 .foto-cards 
@@ -806,8 +806,8 @@ input:checked + .slider:before {
   height: 60px;
   flex-shrink: 0;
 
-  -webkit-mask-image: url('/img/foto.png');
-  mask-image: url('/img/foto.png');
+  -webkit-mask-image: url('../img/foto.png');
+  mask-image: url('../img/foto.png');
   
   -webkit-mask-size: contain;
   mask-size: contain;
