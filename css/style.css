@@ -1015,6 +1015,7 @@ CLIENTS INFO SHARED POPUP TIME PICKER
 
 .day-time-badge.editing {
   color: var(--cor2);
+  font-size: 1.1rem;
 }
 
 .time-wheel-card 
@@ -1090,8 +1091,12 @@ CLIENTS INFO SHARED POPUP TIME PICKER
 }
 
 .ios-wheel.popup-time-wheel .wheel-item {
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   color: var(--text);
+}
+
+.ios-wheel.popup-time-wheel .wheel-col {
+  padding: 72px 0; /* (180px - 36px) / 2 = 72px */
 }
 
 /*

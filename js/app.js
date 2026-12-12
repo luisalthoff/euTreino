@@ -80,21 +80,6 @@ function renderAll() {
 // 4. NAVIGATION & HELPERS
 // ============================================================================
 
-function openDayTimeWheel(row)
-{
-  state.activeScheduleRow = row;
-  const dayName = row.dataset.day;
-  const currentTime = row.dataset.time || '12:00';
-
-  const timeModal = document.getElementById('time-wheel-modal');
-  const sharedWheelCol = document.getElementById('shared-day-wheel-col');
-
-  timeModal.classList.remove('hidden');
-  requestAnimationFrame(() => {
-    setWheelValue(sharedWheelCol, WHEEL_TIMES, currentTime, 36);
-  });
-}
-
 function getCssVar(name)
 {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -347,8 +332,8 @@ function renderAgendaTimeline()
       });
     });
 
-  // Render hourly slots 06:00 to 21:00
-  for (let h = 6; h <= 23; h++) {
+  // Render hourly slots 06:00 to 23:00
+  for (let h = 6; h <= 22; h++) {
     const hourPrefix = String(h).padStart(2, '0');
     const hourLabel = `${hourPrefix}:00`;
     const slotSessions = sessions.filter(s => s.time.startsWith(hourPrefix + ':'));
@@ -449,17 +434,20 @@ function buildWheel(colEl, items, formatter = v => v) {
   colEl.innerHTML = items.map(v => `<div class="wheel-item" data-val="${v}">${formatter(v)}</div>`).join('');
 }
 
-function getWheelValue(colEl, items, itemHeight = 36)
-{
+function getWheelValue(colEl, items, fallbackHeight = 36) {
+  const firstItem = colEl.querySelector('.wheel-item');
+  const itemHeight = firstItem ? firstItem.offsetHeight : fallbackHeight;
   const idx = Math.round(colEl.scrollTop / itemHeight);
   return items[Math.min(Math.max(idx, 0), items.length - 1)];
 }
 
-function setWheelValue(colEl, items, val, itemHeight = 36)
-{
+function setWheelValue(colEl, items, val, fallbackHeight = 36) {
+  const firstItem = colEl.querySelector('.wheel-item');
+  const itemHeight = firstItem ? firstItem.offsetHeight : fallbackHeight;
   const idx = items.indexOf(val);
   if (idx >= 0) colEl.scrollTop = idx * itemHeight;
 }
+
 
 function setupAvulsaControls()
 {
@@ -830,7 +818,7 @@ function setupClientInfoControls()
       state.activeScheduleRow = null;
     }
   });
-  
+
   // Auto-save when '<' is tapped if name is present; discard all changes if name is empty
   document.getElementById('btn-back-info').addEventListener('click', async () => {
     const name = document.getElementById('info-name').value.trim();
@@ -913,7 +901,6 @@ function openDayTimeWheel(row)
   const badge = row.querySelector('.day-time-badge');
   if (badge) badge.classList.add('editing');
 
-  document.getElementById('time-wheel-day-label').textContent = dayName;
   const timeModal = document.getElementById('time-wheel-modal');
   const sharedWheelCol = document.getElementById('shared-day-wheel-col');
 
