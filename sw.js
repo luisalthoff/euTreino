@@ -1,9 +1,10 @@
 const CACHE_PREFIX = 'euTreino-';
-const CACHE_NAME = 'euTreino-v1.8';
+const CACHE_NAME = 'euTreino-v1.9';
 const ASSETS = [
   "./",
   "index.html",
   "css/style.css",
+  "js/config.js",
   "js/app.js",
   "js/supabase.js",
   "manifest.json",
