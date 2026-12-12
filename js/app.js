@@ -1163,6 +1163,7 @@ function applyThemeColors()
   root.setProperty('--cor1', cor1);
   root.setProperty('--cor1-text', getContrastColor(cor1));
   root.setProperty('--cor2', cor2);
+  root.setProperty('--cor2-text', getContrastColor(cor2));
   root.setProperty('--cor3', cor3);
 
   const c1 = document.getElementById('set-cor1');
@@ -1205,6 +1206,10 @@ function setupAjustesControls()
       if (key === 'cor1')
       {
         document.documentElement.style.setProperty('--cor1-text', getContrastColor(val));
+      }
+      else if (key === 'cor2')
+      {
+        document.documentElement.style.setProperty('--cor2-text', getContrastColor(val));
       }
     });
     input.addEventListener('change', (e) => {saveSettings({ [key]: e.target.value });});

@@ -3,6 +3,7 @@
   --cor1: #ACC7B4;
   --cor1-text: #111111; 
   --cor2: #be38f3;
+  --cor2-text: #ffffff;
   --cor3: #0097a7;
   --selected-color: #00B2E3;
   --text: #222222;
@@ -198,12 +199,31 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 .day-cell.today {
   background: transparent;
   color: var(--cor2);
-}
-.day-cell.selected {
-  background: var(--cor2);
-  color: #ffffff;
+  background-color: var(--cor2-text);
 }
 
+.day-cell.selected {
+  background: var(--cor2);
+  color: var(--cor2-text);
+}
+
+/* 2. Active Weekday Pill on Info Screen */
+.day-pill-btn.active {
+  background: var(--cor2);
+  color: var(--cor2-text);
+}
+
+/* 3. Active Segmented Filter Tab on Fechamento (Mês | Ano | Datas) */
+.seg-btn.active {
+  background: var(--cor2);
+  color: var(--cor2-text);
+}
+
+/* 4. Primary Modal Save Button */
+.btn-primary {
+  background: var(--cor2);
+  color: var(--cor2-text);
+}
 /* Agenda Timeline */
 .timeline {
   flex: 1;
@@ -558,10 +578,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   border-radius: 8px;
   cursor: pointer;
 }
-.day-pill-btn.active {
-  background: var(--cor2);
-  color: #fff;
-}
+
 .day-time-input {
   background: var(--bg-soft);
   border: none;
@@ -579,7 +596,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   overflow: hidden;
   margin-bottom: 12px;
 }
-.seg-btn {
+
+.seg-btn 
+{
   flex: 1;
   border: none;
   background: #fff;
@@ -588,13 +607,16 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   
   cursor: pointer;
 }
+
 .seg-btn.active {
   background: var(--cor2);
-  color: #fff;
+  color: var(--cor2-text);
 }
+
 .filter-panel {
   display: none;
 }
+
 .filter-panel.active {
   display: block;
 }
@@ -765,7 +787,7 @@ input:checked + .slider:before {
 }
 .btn-primary {
   background: var(--cor2);
-  color: #fff;
+  color: var(--cor2-text);
 }
 
 /*
