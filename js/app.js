@@ -644,8 +644,6 @@ function renderClientesList() {
 
 function openInfoScreen(clientId = null)
 {
-  setCssSelectedColor(client ? client.card_color : getCssSelectedColor());
-
   state.editingClientId = clientId;
   const client = clientId ? state.clients.find(c => c.id === clientId) : null;
   const foto = document.getElementById('info-foto');
@@ -654,6 +652,7 @@ function openInfoScreen(clientId = null)
   document.getElementById('info-phone').value = client ? (client.phone || '') : '';
   document.getElementById('info-rate').value = client ? client.hourly_rate : state.settings.default_price;
   state.selectedColor = client ? client.card_color : '#00B2E3';
+  setCssSelectedColor(client ? client.card_color : getCssSelectedColor());
 
   // Sync color swatches
   const colorInput = document.getElementById('info-color-input');
