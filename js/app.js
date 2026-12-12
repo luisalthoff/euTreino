@@ -1208,13 +1208,6 @@ async function shareReceiptViaWhatsApp(group)
   msgLines.forEach((line, i) => ctx.fillText(line, 360, 430 + i * 34));
 
   // Itemized Rows
-  const dotColors = {
-    attended: '#28a745',
-    unexcused: '#dc3545',
-    excused: '#007bff',
-    avulsa: '#8e44ad'
-  };
-
   group.items.forEach((it, idx) => {
     const y = 530 + idx * 50;
     ctx.beginPath();
@@ -1243,7 +1236,7 @@ async function shareReceiptViaWhatsApp(group)
       const cleanCode = (group.countryCode || '+55').replace(/\D/g, '');
       const cleanPhone = (group.phone || '').replace(/\D/g, '');
       const fullNumber = cleanPhone ? `${cleanCode}${cleanPhone}` : '';
-      const waUrl = `https://wa.me{fullNumber}?text=${encodeURIComponent(textSummary)}`;
+      const waUrl = 'https://wa.me' + fullNumber + '?text=' + encodeURIComponent(textSummary);
       window.open(waUrl, '_blank');
     }
   }, 'image/png');

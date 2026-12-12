@@ -68,7 +68,17 @@ const MONTH_SHORT = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SE
 const STATUS_CYCLE = [ 'pending', 'attended', 'excused', 'unexcused' ]; // ⚪️ -> 🟢 -> 🔵 -> 🔴
 const today = new Date();
 const WHEEL_TIMES = [];
-for (let h = 6; h <= 23; h++) {
+for (let h = 6; h <= 22; h++) {
   ['00', '15', '30', '45'].forEach(m => WHEEL_TIMES.push(`${String(h).padStart(2, '0')}:${m}`));
 }
+WHEEL_TIMES.push('23:00');
+
 const WHEEL_PRICES = Array.from({ length: 61 }, (_, i) => i * 5); // R$ 0 to R$ 300
+
+const dotColors =
+{
+  attended: '#28a745',
+  unexcused: '#dc3545',
+  excused: '#007bff',
+  avulsa: '#8e44ad'
+};
