@@ -118,21 +118,16 @@ function syncFechamentoDefaults()
 
 function setupNavigation()
 {
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.nav-item').forEach(b => {
-        b.classList.remove('active');
-        const img = b.querySelector('img');
-        if (img && b.dataset.icon) img.src = `img/${b.dataset.icon}0.png`;
-      });
-
+  document.querySelectorAll('.nav-item').forEach(btn =>
+  {
+    btn.addEventListener('click', () =>
+    {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const activeImg = btn.querySelector('img');
-      if (activeImg && btn.dataset.icon) activeImg.src = `img/${btn.dataset.icon}1.png`;
-
       const target = btn.dataset.target;
       showView(target);
-      if (target === 'view-fechamento') {
+      if (target === 'view-fechamento')
+      {
         syncFechamentoDefaults();
         renderFechamento();
       }
@@ -203,12 +198,15 @@ function updateAgendaHeader() {
 
 function setupAgendaControls()
 {
-  document.getElementById('btn-toggle-calendar').addEventListener('click', (e) => {
+  document.getElementById('btn-toggle-calendar').addEventListener('click', () =>
+  {
     state.isCalendarCollapsed = !state.isCalendarCollapsed;
     document.getElementById('calendar-wrapper').classList.toggle('collapsed', state.isCalendarCollapsed);
-    const img = e.currentTarget.querySelector('img');
-    if (img) {
-      img.src = state.isCalendarCollapsed ? 'img/cal.png' : 'img/day.png';
+    const maskEl = document.getElementById('cal-toggle-mask');
+    if (maskEl)
+    {
+      maskEl.classList.toggle('icon-cal', state.isCalendarCollapsed);
+      maskEl.classList.toggle('icon-day', !state.isCalendarCollapsed);
     }
     updateAgendaHeader();
   });
@@ -663,12 +661,6 @@ function openInfoScreen(clientId = null)
   colorInput.value = state.selectedColor;
   colorBtn.style.background = state.selectedColor;
   foto.style.background = state.selectedColor;
-  sw.addEventListener('click', () => {
-  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
-  sw.classList.add('active');
-  setCssSelectedColor(sw.dataset.color);
-});
-
 
   // Render weekday toggles + time inputs
   const days = state.settings.show_weekends
@@ -780,10 +772,6 @@ function setupClientInfoControls()
 // ============================================================================
 // 8. FECHAMENTO & WHATSAPP RECEIPT IMAGE GENERATOR
 // ============================================================================
-
-
-
-
 
 function setupFechamentoControls()
 {
@@ -1073,8 +1061,6 @@ function renderFechamento() {
 
 }
 
-
-
 async function shareReceiptViaWhatsApp(group) {
   const canvas = document.getElementById('receipt-canvas');
   const ctx = canvas.getContext('2d');
@@ -1167,24 +1153,61 @@ function setCssSelectedColor(color) {
   state.selectedColor = color;
 }
 
+function applyThemeColors()
+{
+  const root = document.documentElement.style;
+  const cor1 = state.settings.cor1 || '#ACC7B4';
+  const cor2 = state.settings.cor2 || '#be38f3';
+  const cor3 = state.settings.cor3 || '#0097a7';
+
+  root.setProperty('--cor1', cor1);
+  root.setProperty('--cor1-text', getContrastColor(cor1));
+  root.setProperty('--cor2', cor2);
+  root.setProperty('--cor3', cor3);
+
+  const c1 = document.getElementById('set-cor1');
+  const c2 = document.getElementById('set-cor2');
+  const c3 = document.getElementById('set-cor3');
+  if (c1) c1.value = cor1;
+  if (c2) c2.value = cor2;
+  if (c3) c3.value = cor3;
+}
+
+
 // ============================================================================
 // 10. AJUSTES (SETTINGS)
 // ============================================================================
-function syncAjustesUI() {
+function syncAjustesUI()
+{
   document.getElementById('set-default-rate').value = state.settings.default_price;
   document.getElementById('set-duration-btn').textContent = state.settings.class_duration;
   document.getElementById('set-weekends').checked = state.settings.show_weekends;
   document.getElementById('set-trainer-name').value = state.settings.trainer_name;
+  applyThemeColors();
 }
 
-async function saveSettings(partial) {
+async function saveSettings(partial)
+{
   state.settings = { ...state.settings, ...partial };
   await sb.from('trainer_settings').upsert({ id: 1, ...state.settings });
 }
 
-function setupAjustesControls() {
-  document.getElementById('set-default-rate').addEventListener('change', (e) => {
-    saveSettings({ default_price: Number(e.target.value) });
+function setupAjustesControls()
+{
+  [ 'cor1', 'cor2', 'cor3' ].forEach(key =>
+  {
+    const input = document.getElementById(`set-${key}`);
+    if (!input) return;
+    input.addEventListener('input', (e) =>
+    {
+      const val = e.target.value;
+      document.documentElement.style.setProperty(`--${key}`, val);
+      if (key === 'cor1')
+      {
+        document.documentElement.style.setProperty('--cor1-text', getContrastColor(val));
+      }
+    });
+    input.addEventListener('change', (e) => {saveSettings({ [key]: e.target.value });});
   });
 
   document.getElementById('set-duration-btn').addEventListener('click', (e) => {

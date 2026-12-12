@@ -1,15 +1,18 @@
-:root {
+:root 
+{
   --cor1: #ACC7B4;
+  --cor1-text: #111111; 
   --cor2: #be38f3;
+  --cor3: #0097a7;
+  --selected-color: #00B2E3;
   --text: #222222;
   --muted: #8e8e93;
   --border: #e5e5ea;
   --bg: #ffffff;
   --bg-soft: #f5f5f7;
-  
 }
 
-* {
+*{
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -44,7 +47,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 .top-bar 
 {
   background: var(--cor1);
-  color: #ffffff;
+  color: var(--cor1-text);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -74,6 +77,26 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
 /* Top Header */
 
+.icon-avulso {
+  -webkit-mask-image: url('../img/avulso.png');
+  mask-image: url('../img/avulso.png');
+}
+.icon-day {
+  -webkit-mask-image: url('../img/day.png');
+  mask-image: url('../img/day.png');
+}
+.icon-cal {
+  -webkit-mask-image: url('../img/cal.png');
+  mask-image: url('../img/cal.png');
+}
+.icon-add {
+  -webkit-mask-image: url('../img/add.png');
+  mask-image: url('../img/add.png');
+}
+.icon-help {
+  -webkit-mask-image: url('../img/help.png');
+  mask-image: url('../img/help.png');
+}
 .top-bar-right {
   display: flex;
   align-items: center;
@@ -87,21 +110,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 .icon-btn, .text-btn {
   background: none;
   border: none;
-  color: #fff;
+  color: var(--cor1-text);
   font-size: 1.05rem;
   cursor: pointer;
-}
-
-.plus-circle {
-  border: 1.5px solid #fff;
-  border-radius: 50%;
-  width: 26px;
-  height: 26px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  line-height: 1;
 }
 
 /* Main Content */
@@ -129,7 +140,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   background: none;
   border: none;
   font-size: 1rem;
-  color: var(--text);
+  color: var(--cor3);
 }
 .nav-arrows 
 {
@@ -137,7 +148,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   border: none;
   color: var(--cor2);
   font-size: 1.2rem;
-  margin-left: 14px;
   cursor: pointer;
 }
 
@@ -167,6 +177,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 .weekdays, .calendar-grid {
   display: grid;
   text-align: center;
+  color: var(--text);
 }
 .weekdays span {
   font-size: 0.65rem;
@@ -757,13 +768,53 @@ input:checked + .slider:before {
   color: #fff;
 }
 
-.bottom-nav1 
-{
-  width: 68px;
-  height: 60px;
-  background-color: #848289;
-  -webkit-mask: url('../img/agenda0.png') no-repeat center / contain;
-  mask: url('../img/agenda0.png') no-repeat center / contain;
+/*
+=================================================================
+BOTTOM NAV
+=================================================================
+*/
+
+.nav-mask-icon {
+  width: 34px;
+  height: 34px;
+  background-color: var(--muted);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  transition: background-color 0.2s ease;
+  margin-bottom: 2px;
+}
+
+.nav-item.active .nav-mask-icon {
+  background-color: var(--cor2);
+}
+
+.icon-agenda {
+  -webkit-mask-image: url('../img/agenda0.png');
+  mask-image: url('../img/agenda0.png');
+}
+.icon-clientes {
+  -webkit-mask-image: url('../img/clientes0.png');
+  mask-image: url('../img/clientes0.png');
+}
+.icon-fechamento {
+  -webkit-mask-image: url('../img/fechamento0.png');
+  mask-image: url('../img/fechamento0.png');
+}
+.icon-ajustes {
+  -webkit-mask-image: url('../img/ajustes0.png');
+  mask-image: url('../img/ajustes0.png');
+}
+
+.theme-color-input {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
 }
 
 .bottom-nav
@@ -802,6 +853,18 @@ input:checked + .slider:before {
   border-radius: 6px;
 }
 
+.header-mask-icon {
+  width: 28px;
+  height: 28px;
+  background-color: var(--cor1-text);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
 .foto-icon 
 {
   width: 100px;
@@ -832,12 +895,6 @@ input:checked + .slider:before {
   object-fit: contain;
   border-radius: 5px;
   vertical-align: middle;
-}
-.nav-icon-img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  margin-bottom: 2px;
 }
 
 /* Fechamento Payment Summary & Badges */
