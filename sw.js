@@ -1,23 +1,23 @@
 const CACHE_PREFIX = 'euTreino-';
 const CACHE_NAME = 'euTreino-v1.8';
 const ASSETS = [
-  './',
-  'index.html',
-  'css/style.css',
-  'js/app.js',
-  'js/supabase.js',
-  'manifest.json',
-  'img/add.png',
-  'img/agenda0.png',
-  'img/ajustes0.png',
-  'img/avulso.png',
-  'img/cal.png',
-  'img/clientes0.png',
-  'img/day.png',
-  'img/fechamento0.png',
-  'img/foto.png',
-  'img/i192.png',
-  'img/i512.png'
+  "./",
+  "index.html",
+  "css/style.css",
+  "js/app.js",
+  "js/supabase.js",
+  "manifest.json",
+  "img/add.png",
+  "img/agenda.png",
+  "img/ajustes.png",
+  "img/avulso.png",
+  "img/cal.png",
+  "img/clientes.png",
+  "img/day.png",
+  "img/fechamento.png",
+  "img/foto.png",
+  "img/i192.png",
+  "img/i512.png",
 ];
 
 self.addEventListener('install', (e) => {

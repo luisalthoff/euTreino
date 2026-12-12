@@ -793,20 +793,20 @@ BOTTOM NAV
 }
 
 .icon-agenda {
-  -webkit-mask-image: url('../img/agenda0.png');
-  mask-image: url('../img/agenda0.png');
+  -webkit-mask-image: url('../img/agenda.png');
+  mask-image: url('../img/agenda.png');
 }
 .icon-clientes {
-  -webkit-mask-image: url('../img/clientes0.png');
-  mask-image: url('../img/clientes0.png');
+  -webkit-mask-image: url('../img/clientes.png');
+  mask-image: url('../img/clientes.png');
 }
 .icon-fechamento {
-  -webkit-mask-image: url('../img/fechamento0.png');
-  mask-image: url('../img/fechamento0.png');
+  -webkit-mask-image: url('../img/fechamento.png');
+  mask-image: url('../img/fechamento.png');
 }
 .icon-ajustes {
-  -webkit-mask-image: url('../img/ajustes0.png');
-  mask-image: url('../img/ajustes0.png');
+  -webkit-mask-image: url('../img/ajustes.png');
+  mask-image: url('../img/ajustes.png');
 }
 
 .theme-color-input {
