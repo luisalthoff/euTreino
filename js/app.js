@@ -80,6 +80,22 @@ function renderAll() {
 // 4. NAVIGATION & HELPERS
 // ============================================================================
 
+function openDayTimeWheel(row)
+{
+  state.activeScheduleRow = row;
+  const dayName = row.dataset.day;
+  const currentTime = row.dataset.time || '12:00';
+
+  document.getElementById('time-wheel-day-label').textContent = dayName;
+  const timeModal = document.getElementById('time-wheel-modal');
+  const sharedWheelCol = document.getElementById('shared-day-wheel-col');
+
+  timeModal.classList.remove('hidden');
+  requestAnimationFrame(() => {
+    setWheelValue(sharedWheelCol, WHEEL_TIMES, currentTime, 36);
+  });
+}
+
 function getCssVar(name)
 {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -721,7 +737,10 @@ function openInfoScreen(clientId = null)
     : ['SEG', 'TER', 'QUA', 'QUI', 'SEX'];
   const sched = client?.weekly_schedule || {};
 
-    const box = document.getElementById('info-weekdays-box');
+
+
+
+  const box = document.getElementById('info-weekdays-box');
 
   box.innerHTML = days.map(day => {
     const activeTime = sched[day] || '';
@@ -729,40 +748,27 @@ function openInfoScreen(clientId = null)
     return `
       <div class="schedule-day-row" data-day="${day}" data-time="${displayTime}">
         <button type="button" class="day-pill-btn ${activeTime ? 'active' : ''}">${day}</button>
-        <div class="ios-wheel direct-day-wheel ${activeTime ? '' : 'hidden'}">
-          <div class="wheel-highlight"></div>
-          <div class="wheel-col"></div>
-        </div>
+        <button type="button" class="day-time-badge ${activeTime ? '' : 'hidden'}">${displayTime}</button>
       </div>
     `;
   }).join('');
 
   box.querySelectorAll('.schedule-day-row').forEach(row => {
     const dayBtn = row.querySelector('.day-pill-btn');
-    const wheelWrap = row.querySelector('.ios-wheel');
-    const wheelCol = row.querySelector('.wheel-col');
+    const timeBadge = row.querySelector('.day-time-badge');
 
-    buildWheel(wheelCol, WHEEL_TIMES);
-
-    // Position existing active wheels immediately once visible
-    if (!wheelWrap.classList.contains('hidden')) {
-      requestAnimationFrame(() => {
-        setWheelValue(wheelCol, WHEEL_TIMES, row.dataset.time || '12:00', 28);
-      });
-    }
-
-    // Update data-time live as the user rolls the wheel up or down
-    wheelCol.addEventListener('scroll', () => {
-      row.dataset.time = getWheelValue(wheelCol, WHEEL_TIMES, 28);
-    });
-
-    // Tapping SEG / TER / QUA toggles the day and immediately shows/hides its wheel
+    // Tapping SEG turns the day on (and opens the wheel) or turns it off
     dayBtn.addEventListener('click', () => {
       const isNowActive = dayBtn.classList.toggle('active');
-      wheelWrap.classList.toggle('hidden', !isNowActive);
+      timeBadge.classList.toggle('hidden', !isNowActive);
       if (isNowActive) {
-        setWheelValue(wheelCol, WHEEL_TIMES, row.dataset.time || '12:00', 28);
+        openDayTimeWheel(row);
       }
+    });
+
+    // Tapping the time badge (e.g. 12:00) re-opens the wheel to adjust the hour
+    timeBadge.addEventListener('click', () => {
+      openDayTimeWheel(row);
     });
   });
 
@@ -800,6 +806,27 @@ function setupClientInfoControls()
     if (!e.target.closest('.phone-row-wrap')) {countryDropdown.classList.add('hidden');}
   });
 
+  // POP-UP TIME PICKER
+  const timeModal = document.getElementById('time-wheel-modal');
+  const sharedWheelCol = document.getElementById('shared-day-wheel-col');
+  buildWheel(sharedWheelCol, WHEEL_TIMES);
+
+  // Update the active row's time live as the wheel rolls
+  sharedWheelCol.addEventListener('scroll', () => {
+    if (!state.activeScheduleRow) return;
+    const picked = getWheelValue(sharedWheelCol, WHEEL_TIMES, 36);
+    state.activeScheduleRow.dataset.time = picked;
+    const badge = state.activeScheduleRow.querySelector('.day-time-badge');
+    if (badge) badge.textContent = picked;
+  });
+
+  // Tapping outside the white card closes the modal and keeps the chosen time
+  timeModal.addEventListener('click', (e) => {
+    if (e.target === timeModal) {
+      timeModal.classList.add('hidden');
+      state.activeScheduleRow = null;
+    }
+  });
 
   // Auto-save when '<' is tapped if name is present; discard all changes if name is empty
   document.getElementById('btn-back-info').addEventListener('click', async () => {
