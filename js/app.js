@@ -437,18 +437,17 @@ function buildWheel(colEl, items, formatter = v => v) {
 
 function getWheelValue(colEl, items, fallbackHeight = 36) {
   const firstItem = colEl.querySelector('.wheel-item');
-  const itemHeight = firstItem ? firstItem.offsetHeight : fallbackHeight;
+  const itemHeight = firstItem ? firstItem.getBoundingClientRect().height : fallbackHeight;
   const idx = Math.round(colEl.scrollTop / itemHeight);
   return items[Math.min(Math.max(idx, 0), items.length - 1)];
 }
 
 function setWheelValue(colEl, items, val, fallbackHeight = 36) {
   const firstItem = colEl.querySelector('.wheel-item');
-  const itemHeight = firstItem ? firstItem.offsetHeight : fallbackHeight;
+  const itemHeight = firstItem ? firstItem.getBoundingClientRect().height : fallbackHeight;
   const idx = items.indexOf(val);
   if (idx >= 0) colEl.scrollTop = idx * itemHeight;
 }
-
 
 function setupAvulsaControls()
 {
