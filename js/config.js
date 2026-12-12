@@ -65,7 +65,14 @@ const COUNTRIES = [
 
 const DAY_KEYS = [ 'DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB' ];
 const MONTH_SHORT = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
-const STATUS_CYCLE = [ 'pending', 'attended', 'excused', 'unexcused' ]; // ⚪️ -> 🟢 -> 🔵 -> 🔴
+const STATUS_CYCLE = ['⚪️', '🟢', '🔵', '🔴'];
+const AVULSA_STATUS_CYCLE = ['🟣', '🔵', '🔴'];
+
+function normalizeStatusEmoji(status, fallback = '⚪️') {
+  if (!status) return fallback;
+  return LEGACY_STATUS_MAP[status] || status;
+}
+
 const today = new Date();
 const WHEEL_TIMES = [];
 for (let h = 6; h <= 22; h++) {

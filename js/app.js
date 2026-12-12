@@ -41,6 +41,7 @@ async function initApp()
   setupNavigation();
   setupAgendaControls();
   setupAvulsaControls();
+  setupAvulsaDeleteModal();
   setupClientInfoControls();
   setupFechamentoControls();
   setupAjustesControls();
@@ -313,7 +314,7 @@ function renderAgendaTimeline()
         color: client.card_color,
         time: schedTime,
         price: Number(client.hourly_rate),
-        status: existingLog ? existingLog.status : 'pending'
+        status: existingLog ? existingLog.status : '⚪️'
       });
     }
   });
@@ -329,7 +330,7 @@ function renderAgendaTimeline()
         color: matchedClient ? matchedClient.card_color : '#00B2E3',
         time: sc.session_time,
         price: Number(sc.price),
-        status: sc.status || 'avulsa'
+        status: sc.status || '🟣'
       });
     });
 
@@ -344,7 +345,7 @@ function renderAgendaTimeline()
     const slotEl = row.querySelector('.hour-slot');
 
     slotSessions.forEach((sess) =>
-    {
+    { 
       const item = document.createElement("div");
       item.className = "session-item";
 
@@ -358,28 +359,73 @@ function renderAgendaTimeline()
         <div class="session-pill" style="${pillStyle}">
           <span>${sess.name} ${sess.time.endsWith(":00") ? '' : `<small>(${sess.time})</small>`}</span>
         </div>
-        <button type="button" class="status-dot-btn dot-${sess.status}" title="Alterar status"></button>
+        <button type="button" class="status-dot-btn" title="Alterar status">${sess.status}</button>
       `;
 
       const dotBtn = item.querySelector(".status-dot-btn");
+      let tapTimer = null;
+      
       dotBtn.addEventListener("click", (e) =>
       {
         e.stopPropagation();
-        toggleSessionStatus(sess, isoDate);
+        if (sess.type === 'single')
+        {
+          if (tapTimer)
+          {
+            // Second tap within 260ms -> Double-tap!
+            clearTimeout(tapTimer);
+            tapTimer = null;
+            promptRemoveSingleClass(sess);
+          }
+          else
+          {
+            // Wait 260ms to confirm it's a single-tap before cycling color
+            tapTimer = setTimeout(() => {
+              tapTimer = null;
+              toggleSessionStatus(sess, isoDate);
+            }, 260);
+          }
+        } else {
+          toggleSessionStatus(sess, isoDate);
+        }
       });
+
       slotEl.appendChild(item);
     });
     timeline.appendChild(row);
   }
 }
 
-async function toggleSessionStatus(sess, isoDate) {
-  if (sess.type === 'single') return; // Single classes keep purple/paid badge
-  const currentStatus = sess.status || 'pending';
+async function toggleSessionStatus(sess, isoDate)
+{
+  if (sess.type === 'single')
+  {
+    const currentStatus = sess.status || '🟣';
+    const currentIdx = AVULSA_STATUS_CYCLE.indexOf(currentStatus);
+    const nextIdx = (currentIdx >= 0 ? currentIdx + 1 : 1) % AVULSA_STATUS_CYCLE.length;
+    const newStatus = AVULSA_STATUS_CYCLE[nextIdx];
+
+    const scIdx = state.singleClasses.findIndex(sc => sc.id === sess.singleId);
+    if (scIdx >= 0) state.singleClasses[scIdx].status = newStatus;
+
+    renderAgendaTimeline();
+
+    const { error } = await sb
+      .from('single_classes')
+      .update({ status: newStatus })
+      .eq('id', sess.singleId);
+
+    if (error) {
+      console.error('Erro ao atualizar status da aula avulsa:', error.message);
+    }
+    return;
+  }
+
+  const currentStatus = sess.status || '⚪️';
   const currentIdx = STATUS_CYCLE.indexOf(currentStatus);
   const nextIdx = (currentIdx >= 0 ? currentIdx + 1 : 1) % STATUS_CYCLE.length;
   const newStatus = STATUS_CYCLE[nextIdx];
-  const chargedPrice = (newStatus === 'attended' || newStatus === 'unexcused') ? sess.price : 0;
+  const chargedPrice = (newStatus === '🟢' || newStatus === '🔴') ? sess.price : 0;
 
   // Optimistic local update
   const existingIdx = state.attendanceLogs.findIndex(
@@ -535,7 +581,7 @@ function setupAvulsaControls()
       session_date: formatDateISO(state.selectedDate),
       session_time: chosenTime,
       price: chosenPrice,
-      status: 'avulsa'
+      status: '🟣'
     };
 
     state.singleClasses.push({ id: tempId, ...newRecord });
@@ -1074,9 +1120,9 @@ function renderFechamento() {
   const listEl = document.getElementById('fechamento-list');
   const grouped = {};
 
-  // 1. Collect recurring logs (exclude 'pending')
+  // 1. Collect recurring logs (exclude '⚪️')
   state.attendanceLogs
-    .filter(l => l.status !== 'pending' && matchesFilterDate(l.session_date))
+    .filter(l => l.status !== '⚪️' && matchesFilterDate(l.session_date))
     .forEach(l => {
       const client = state.clients.find(c => c.id === l.client_id);
       if (!client) return;
@@ -1084,7 +1130,7 @@ function renderFechamento() {
       if (!grouped[key]) {
         grouped[key] = { key, name: client.name, countryCode: client.country_code || '+55', phone: client.phone, color: client.card_color, total: 0, items: [], monthTotals: {} };
       }
-      const amt = (l.status === 'attended' || l.status === 'unexcused') ? Number(l.price) : 0;
+      const amt = (l.status === '🟢' || l.status === '🔴') ? Number(l.price) : 0;
       const ym = l.session_date.slice(0, 7); // 'YYYY-MM'
       grouped[key].total += amt;
       grouped[key].monthTotals[ym] = (grouped[key].monthTotals[ym] || 0) + amt;
@@ -1109,11 +1155,12 @@ function renderFechamento() {
           monthTotals: {}
         };
       }
-      const amt = Number(sc.price);
+      const scStatus = sc.status || '🟣';
+      const amt = scStatus === '🔵' ? 0 : Number(sc.price);
       const ym = sc.session_date.slice(0, 7); // 'YYYY-MM'
       grouped[key].total += amt;
       grouped[key].monthTotals[ym] = (grouped[key].monthTotals[ym] || 0) + amt;
-      grouped[key].items.push({ date: sc.session_date, status: 'avulsa', amount: amt });
+      grouped[key].items.push({ date: sc.session_date, status: scStatus, amount: amt });
     });
 
   const groups = Object.values(grouped);
@@ -1302,12 +1349,10 @@ async function shareReceiptViaWhatsApp(group)
   // Itemized Rows
   group.items.forEach((it, idx) => {
     const y = 530 + idx * 50;
-    ctx.beginPath();
-    ctx.arc(115, y - 9, 14, 0, Math.PI * 2);
-    ctx.fillStyle = dotColors[it.status] || '#888';
-    ctx.fill();
-    ctx.fillStyle = '#222222';
     ctx.font = '26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(it.status, 115, y);
+    ctx.fillStyle = '#222222';
     ctx.textAlign = 'left';
     ctx.fillText(formatDateBR(it.date), 165, y);
     ctx.textAlign = 'right';
@@ -1389,6 +1434,40 @@ async function saveSettings(partial)
 {
   state.settings = { ...state.settings, ...partial };
   await sb.from('trainer_settings').upsert({ id: 1, ...state.settings });
+}
+
+function promptRemoveSingleClass(sess) {
+  state.pendingDeleteSingleId = sess.singleId;
+  document.getElementById('avulsa-delete-modal').classList.remove('hidden');
+}
+
+function setupAvulsaDeleteModal() {
+  const modal = document.getElementById('avulsa-delete-modal');
+
+  document.getElementById('btn-cancel-del-avulsa').addEventListener('click', () => {
+    state.pendingDeleteSingleId = null;
+    modal.classList.add('hidden');
+  });
+
+  document.getElementById('btn-confirm-del-avulsa').addEventListener('click', async () => {
+    const id = state.pendingDeleteSingleId;
+    state.pendingDeleteSingleId = null;
+    modal.classList.add('hidden');
+    if (!id) return;
+
+    const previousSingles = [...state.singleClasses];
+    state.singleClasses = state.singleClasses.filter(sc => sc.id !== id);
+    renderAgendaTimeline();
+    renderFechamento();
+
+    const { error } = await sb.from('single_classes').delete().eq('id', id);
+    if (error) {
+      state.singleClasses = previousSingles;
+      renderAgendaTimeline();
+      renderFechamento();
+      alert('Erro ao remover aula avulsa. Verifique sua conexão.');
+    }
+  });
 }
 
 function setupAjustesControls()

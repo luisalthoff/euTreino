@@ -285,19 +285,22 @@ Calendar Controls & Collapsible Grid
   box-shadow: 0 2px 5px rgba(0,0,0,0.12);
   width: fit-content;
 }
+
 .status-dot-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 3px solid;
+  background: transparent;
+  border: none;
+  padding: 2px;
+  font-size: 1.35rem;
+  line-height: 1;
   cursor: pointer;
-  box-shadow: inset 0 2px 3px rgba(255,255,255,0.6), 0 1px 3px rgba(0,0,0,0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
-.dot-pending   { background: radial-gradient(circle at 35% 35%, #ffffff, #d8d8dc); }
-.dot-attended  { background: radial-gradient(circle at 35% 35%, #5ce67a, #1e9e3a); border-color: #1e9e3a; }
-.dot-excused   { background: radial-gradient(circle at 35% 35%, #5ac8fa, #0066cc); border-color: #0066cc; }
-.dot-unexcused { background: radial-gradient(circle at 35% 35%, #ff6961, #c91c1c); border-color: #c91c1c; }
-.dot-avulsa    { background: radial-gradient(circle at 35% 35%, #d980fa, #8e44ad); border-color: #8e44ad; }
+
+.status-dot-btn:active {
+  transform: scale(0.9);
+}
 
 /* Aula Avulsa */
 .avulsa-banner {
@@ -672,9 +675,8 @@ Calendar Controls & Collapsible Grid
   gap: 12px;
 }
 .mini-dot {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
   display: inline-block;
 }
 
@@ -784,6 +786,17 @@ input:checked + .slider:before {
   background: var(--cor2);
   color: var(--cor2-text);
 }
+
+.btn-danger {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background: #ff3b30;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 
 /*
 =================================================================
