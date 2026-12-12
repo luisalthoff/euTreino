@@ -406,9 +406,11 @@ Calendar Controls & Collapsible Grid
   scrollbar-width: none;
   padding: 54px 0;
 }
-.ios.single-wheel .wheel-col {
+
+.ios-wheel.single-wheel .wheel-col {
   padding: 36px 0;
 }
+
 .wheel-col::-webkit-scrollbar { display: none; }
 .wheel-item {
   height: 36px;
