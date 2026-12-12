@@ -218,7 +218,6 @@ Calendar Controls & Collapsible Grid
   cursor: pointer;
 }
 .day-cell.today {
-  background: transparent;
   color: var(--cor2);
   background-color: var(--cor2-text);
 }
@@ -234,11 +233,6 @@ Calendar Controls & Collapsible Grid
 }
 
 .seg-btn.active {
-  background: var(--cor2);
-  color: var(--cor2-text);
-}
-
-.btn-primary {
   background: var(--cor2);
   color: var(--cor2-text);
 }
@@ -386,6 +380,7 @@ Calendar Controls & Collapsible Grid
   -webkit-mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
   mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
 }
+
 .ios-wheel.single-wheel {
   height: 108px;
   max-width: 220px;
@@ -535,16 +530,9 @@ Calendar Controls & Collapsible Grid
 .color-wheel-ring {
   width: 18px;
   height: 18px;
-  /*border-radius: 10%;
-  /*background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
-  border: 2px solid #ffffff;*/
   pointer-events: all;
 }
 
-.swatch.active {
-  border-color: #111;
-  transform: scale(1.12);
-}
 .form-input, .form-row-split, .settings-row {
   width: 100%;
   border: 1px solid var(--border);
@@ -595,15 +583,6 @@ Calendar Controls & Collapsible Grid
   padding: 6px 14px;
   border-radius: 8px;
   cursor: pointer;
-}
-
-.day-time-input {
-  background: var(--bg-soft);
-  border: none;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.95rem;
-  
 }
 
 /* Fechamento */
@@ -709,9 +688,8 @@ Calendar Controls & Collapsible Grid
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 2px solid #8e44ad;
+  border: 2px solid var(--cor2);
   background: #fff;
-  
   cursor: pointer;
 }
 .inline-text-right {
@@ -800,9 +778,9 @@ input:checked + .slider:before {
   padding: 8px 16px;
   border-radius: 8px;
   border: none;
-  
   cursor: pointer;
 }
+
 .btn-primary {
   background: var(--cor2);
   color: var(--cor2-text);
@@ -866,7 +844,8 @@ BOTTOM NAV
   flex-shrink: 0;
 }
 
-.nav-item {
+.nav-item 
+{
   flex: 1;
   background: none;
   border: none;
@@ -877,21 +856,13 @@ BOTTOM NAV
   color: var(--muted);
   cursor: pointer;
 }
+
 .nav-item.active {
   color: var(--cor2);
 }
-.nav-icon {
-  font-size: 2.0rem;
-}
+
 .nav-label {
   font-size: 0.6rem;
-}
-
-.header-icon {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  border-radius: 6px;
 }
 
 .header-mask-icon {
@@ -928,14 +899,6 @@ BOTTOM NAV
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
-}
-
-.cal-toggle-icon {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  border-radius: 5px;
-  vertical-align: middle;
 }
 
 /* Fechamento Payment Summary & Badges */
@@ -1118,30 +1081,51 @@ CLIENTS INFO TIME PICKER
 =================================================================
 */
 
-.schedule-day-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 0;
-  min-height: 28px;
+.ios-wheel.direct-day-wheel .wheel-item {
+  height: 28px;
 }
 
 .ios-wheel.direct-day-wheel {
-  width: 92px;
+  position: relative;
+  width: 98px;
   height: 28px;
   margin: 0;
+  border-radius: 8px;
+  background: var(--bg-soft);
+  /* Cylindrical drum shading at top & bottom edges */
+  box-shadow:
+    inset 0 5px 6px -4px rgba(0, 0, 0, 0.22),
+    inset 0 -5px 6px -4px rgba(0, 0, 0, 0.22);
+  /* Remove the heavy fade mask so the single row stays crisp */
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .ios-wheel.direct-day-wheel .wheel-highlight {
-  height: 28px;
+  display: none;
+}
+
+/* Tiny vertical scroll-indicator arrows on the right edge */
+.ios-wheel.direct-day-wheel::after {
+  content: "▴\A▾";
+  white-space: pre;
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.55rem;
+  line-height: 0.85;
+  color: var(--cor2);
+  opacity: 0.75;
+  pointer-events: none;
 }
 
 .ios-wheel.direct-day-wheel .wheel-col {
-  padding: 0 0; /* (76px - 28px) / 2 = 24px so first & last items center cleanly */
+  padding: 0 12px 0 0; /* Leaves room on the right for the ▴/▾ indicator */
 }
 
 .ios-wheel.direct-day-wheel .wheel-item {
   height: 28px;
   font-size: 0.95rem;
+  font-weight: 600;
 }
-
