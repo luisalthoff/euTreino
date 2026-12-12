@@ -471,12 +471,15 @@ function setWheelValue(colEl, items, val) {
 
 function setupAvulsaControls()
 {
+  const nameInput = document.getElementById('avulsa-name-input');
+  const clientSelect = document.getElementById('avulsa-client-select');
   const timeCol = document.getElementById('avulsa-time-col');
   const priceCol = document.getElementById('avulsa-price-col');
   buildWheel(timeCol, WHEEL_TIMES);
   buildWheel(priceCol, WHEEL_PRICES, v => `R$ ${v}`);
 
   document.getElementById('btn-open-avulsa').addEventListener('click', () => {
+    state.selectedAvulsaClientId = null;
     const d = state.selectedDate;
     const dd = String(d.getDate()).padStart(2, '0');
     const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -494,15 +497,26 @@ function setupAvulsaControls()
     setWheelValue(priceCol, WHEEL_PRICES, 150);
   });
 
-  // Selecting an existing client auto-fills name & defaults price to R$ 0 (make-up class)
-  document.getElementById('avulsa-client-select').addEventListener('change', (e) => {
+  clientSelect.addEventListener('change', (e) => {
     const client = state.clients.find(c => c.id === e.target.value);
     if (client) {
-      document.getElementById('avulsa-name-input').value = client.name;
+      state.selectedAvulsaClientId = client.id;
+      nameInput.value = client.name;
       setWheelValue(priceCol, WHEEL_PRICES, 150);
     }
+    clientSelect.value = ''; // Keeps the native select empty so it never displays duplicate text
   });
 
+   // Typing manually unlinks any previously selected client ID
+  nameInput.addEventListener('input', () =>
+  {
+    if (state.selectedAvulsaClientId) {
+      state.selectedAvulsaClientId = null;
+      const defaultAvulsaPrice = Number(state.settings.default_price) || 150;
+      setWheelValue(priceCol, WHEEL_PRICES, defaultAvulsaPrice);
+    }
+  });
+  
   document.getElementById('btn-cancel-avulsa').addEventListener('click', () => showView('view-agenda'));
 
   document.getElementById('btn-save-avulsa').addEventListener('click', async () =>
@@ -510,7 +524,7 @@ function setupAvulsaControls()
     const guestName = document.getElementById('avulsa-name-input').value.trim();
     if (!guestName) return alert('Digite ou selecione um nome.');
 
-    const selectedClientId = document.getElementById('avulsa-client-select').value || null;
+    const selectedClientId = state.selectedAvulsaClientId || null;
     const chosenTime = getWheelValue(timeCol, WHEEL_TIMES);
     const chosenPrice = getWheelValue(priceCol, WHEEL_PRICES);
     const tempId = `temp_${crypto.randomUUID()}`;

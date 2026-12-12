@@ -370,7 +370,7 @@ Calendar Controls & Collapsible Grid
 .wheel-title {
   font-size: 0.72rem;  
   color: var(--cor2);
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 /* iOS Scroll-Snap Wheel Picker */
