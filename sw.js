@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'euTreino-';
-const CACHE_NAME = 'euTreino-v1.9';
+const CACHE_NAME = 'euTreino-v2.0';
 const ASSETS = [
   "./",
   "index.html",
