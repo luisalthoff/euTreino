@@ -321,7 +321,7 @@ Calendar Controls & Collapsible Grid
 }
 .banner-overlay h2 {
   color: #fff;
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   
 }
 .avulsa-body {
@@ -1016,8 +1016,8 @@ CLIENTS INFO SHARED POPUP TIME PICKER
 }
 
 .day-time-badge.editing {
-  color: var(--cor2);
-  font-size: 1.1rem;
+  background-color: var(--cor2);
+  color: var(--cor2-text);
 }
 
 .time-wheel-card 
@@ -1040,7 +1040,8 @@ CLIENTS INFO SHARED POPUP TIME PICKER
 .ios-wheel.popup-time-wheel {
   position: relative;
   height: 180px;
-  width: 160px;
+  width: 100%;
+  max-width: 160px;
   border-radius: 14px;
   background: linear-gradient(
     to bottom,
@@ -1179,4 +1180,9 @@ CLIENTS INFO PHONE PICKER
 .country-label {
   flex: 1;
   line-height: 1.25;
+}
+
+.chevron-down
+{
+  height: 8px;
 }

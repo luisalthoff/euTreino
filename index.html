@@ -57,9 +57,9 @@
       </header>
 
       <div class="avulsa-banner">
-        <img src="img/i192.png" alt="Treino" />
+        <img src="img/imgBWAvulsa.png" alt="Treino" />
         <div class="banner-overlay">
-          <h2 id="avulsa-title">Aula Avulsa - 16/11/26</h2>
+          <h2 id="avulsa-title">Aula Avulsa - 01/01/01</h2>
         </div>
       </div>
 
@@ -67,14 +67,14 @@
         <div class="combo-input-wrap">
           <input type="text" id="avulsa-name-input" placeholder="Nome (avulso)" autocomplete="off" />
           <select id="avulsa-client-select" aria-label="Selecionar aluno existente">
-            <option value="">⌄</option>
+            <option value=""></option>
           </select>
         </div>
 
         <div class="dual-wheel-card">
           <div class="wheel-group">
             <span class="wheel-title">HORÁRIO</span>
-            <div class="ios-wheel" id="avulsa-time-wheel">
+            <div class="ios-wheel popup-time-wheel" id="avulsa-time-wheel">
               <div class="wheel-highlight"></div>
               <div class="wheel-col" id="avulsa-time-col"></div>
             </div>
@@ -82,7 +82,7 @@
 
           <div class="wheel-group">
             <span class="wheel-title">VALOR</span>
-            <div class="ios-wheel" id="avulsa-price-wheel">
+            <div class="ios-wheel popup-time-wheel" id="avulsa-price-wheel">
               <div class="wheel-highlight"></div>
               <div class="wheel-col" id="avulsa-price-col"></div>
             </div>
@@ -127,7 +127,9 @@
           <input type="tel" id="info-phone" placeholder="(99) 99999-9999" inputmode="numeric" />
           <button type="button" id="info-flag-btn" class="flag-picker-btn" aria-label="Selecionar país">
             <span id="info-flag-emoji">🇧🇷</span>
-            <span class="flag-arrows">⌄</span>
+            <span class="flag-arrows">
+              <img src="img/chevronDown.png" class="chevron-down">
+            </span>
           </button>
 
           <!-- Custom iOS-style Country Dropdown Menu -->
@@ -265,10 +267,13 @@
 
     <!-- ==================== MODAL: SHARED TIME WHEEL PICKER ==================== -->
     <div id="time-wheel-modal" class="overlay-modal hidden">
-      <div class="time-wheel-card">
-        <div class="ios-wheel popup-time-wheel">
-          <div class="wheel-highlight"></div>
-          <div class="wheel-col" id="shared-day-wheel-col"></div>
+      <div class="wheel-modal-stack">
+        <span id="time-wheel-day-label" class="wheel-title"></span>
+        <div class="time-wheel-card">
+          <div class="ios-wheel popup-time-wheel">
+            <div class="wheel-highlight"></div>
+            <div class="wheel-col" id="shared-day-wheel-col"></div>
+          </div>
         </div>
       </div>
     </div>

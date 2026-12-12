@@ -485,13 +485,13 @@ function setupAvulsaControls()
 
     // Populate dropdown with existing clients
     const sel = document.getElementById('avulsa-client-select');
-    sel.innerHTML = `<option value="">⌄</option>` +
+    sel.innerHTML = `<option value=""></option>` +
       state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 
     document.getElementById('avulsa-name-input').value = '';
     showView('view-avulsa');
-    setWheelValue(timeCol, WHEEL_TIMES, '08:00');
-    setWheelValue(priceCol, WHEEL_PRICES, 0);
+    setWheelValue(timeCol, WHEEL_TIMES, '12:00');
+    setWheelValue(priceCol, WHEEL_PRICES, 150);
   });
 
   // Selecting an existing client auto-fills name & defaults price to R$ 0 (make-up class)
@@ -1087,7 +1087,7 @@ function renderFechamento() {
         grouped[key] = {
           key,
           name: client ? client.name : sc.guest_name,
-          countryCode: client.country_code || '+55',
+          countryCode: client?.country_code || '+55',
           phone: client?.phone || '',
           color: client ? client.card_color : '#00B2E3',
           total: 0,
