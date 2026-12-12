@@ -122,10 +122,17 @@
           </label>
         </div>
         <input type="text" id="info-name" class="form-input" placeholder="Nome" />
-        <div class="form-row-split">
-          <span class="prefix">+55</span>
-          <input type="tel" id="info-phone" placeholder="Fone (ex: 47999999999)" />
-          <span class="flag">🇧🇷</span>
+        
+        <div class="form-row-split phone-row-wrap">
+          <span id="info-country-code" class="prefix">+55</span>
+          <input type="tel" id="info-phone" placeholder="(99) 99999-9999" inputmode="numeric" />
+          <button type="button" id="info-flag-btn" class="flag-picker-btn" aria-label="Selecionar país">
+            <span id="info-flag-emoji">🇧🇷</span>
+            <span class="flag-arrows">⌄</span>
+          </button>
+
+          <!-- Custom iOS-style Country Dropdown Menu -->
+          <div id="country-dropdown" class="country-dropdown hidden"></div>
         </div>
 
         <div class="form-row-split">

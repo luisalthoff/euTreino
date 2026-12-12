@@ -8,7 +8,62 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // ============================================================================
 // 2. APPLICATION STATE
 // ============================================================================
-const DAY_KEYS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
+const COUNTRIES = [
+  { flag: '🇧🇷', code: '+55',   name: 'Brasil',          mask: '(##) #####-####' },
+  { flag: '🇿🇦', code: '+27',   name: 'África do Sul',   mask: '## ### ####' },
+  { flag: '🇩🇪', code: '+49',   name: 'Alemanha',        mask: '#### #######' },
+  { flag: '🇦🇷', code: '+54',   name: 'Argentina',       mask: '(##) ####-####' },
+  { flag: '🇦🇺', code: '+61',   name: 'Austrália',       mask: '### ### ###' },
+  { flag: '🇦🇹', code: '+43',   name: 'Áustria',         mask: '### #######' },
+  { flag: '🇧🇪', code: '+32',   name: 'Bélgica',         mask: '### ## ## ##' },
+  { flag: '🇧🇴', code: '+591',  name: 'Bolívia',         mask: '# ### ####' },
+  { flag: '🇨🇦', code: '+1',    name: 'Canadá',          mask: '(###) ###-####' },
+  { flag: '🇨🇱', code: '+56',   name: 'Chile',           mask: '# #### ####' },
+  { flag: '🇨🇳', code: '+86',   name: 'China',           mask: '### #### ####' },
+  { flag: '🇨🇴', code: '+57',   name: 'Colombia',        mask: '### ### ####' },
+  { flag: '🇰🇷', code: '+82',   name: 'Coréia do Sul',   mask: '##-####-####' },
+  { flag: '🇨🇷', code: '+506',  name: 'Costa Rica',      mask: '#### ####' },
+  { flag: '🇩🇰', code: '+45',   name: 'Dinamarca',       mask: '## ## ## ##' },
+  { flag: '🇪🇨', code: '+593',  name: 'Equador',         mask: '## ### ####' },
+  { flag: '🇦🇪', code: '+971',  name: 'Emirados Árabes', mask: '## ### ####' },
+  { flag: '🇪🇸', code: '+34',   name: 'Espanha',         mask: '### ## ## ##' },
+  { flag: '🇺🇸', code: '+1',    name: 'Estados Unidos',  mask: '(###) ###-####' },
+  { flag: '🇫🇮', code: '+358',  name: 'Finlandia',       mask: '## ### ####' },
+  { flag: '🇫🇷', code: '+33',   name: 'França',          mask: '# ## ## ## ##' },
+  { flag: '🇬🇷', code: '+30',   name: 'Grécia',          mask: '### ### ####' },
+  { flag: '🇳🇱', code: '+31',   name: 'Holanda',         mask: '# ########' },
+  { flag: '🇭🇰', code: '+852',  name: 'Hong Kong',       mask: '#### ####' },
+  { flag: '🇭🇺', code: '+36',   name: 'Hungria',         mask: '## ### ####' },
+  { flag: '🇮🇳', code: '+91',   name: 'India',           mask: '##### #####' },
+  { flag: '🇮🇪', code: '+353',  name: 'Irlanda',         mask: '## ### ####' },
+  { flag: '🇮🇱', code: '+972',  name: 'Israel',          mask: '##-###-####' },
+  { flag: '🇮🇹', code: '+39',   name: 'Itália',          mask: '### ### ####' },
+  { flag: '🇯🇵', code: '+81',   name: 'Japão',           mask: '##-####-####' },
+  { flag: '🇱🇧', code: '+961',  name: 'Líbano',          mask: '## ### ###' },
+  { flag: '🇱🇺', code: '+352',  name: 'Luxemburgo',      mask: '### ### ###' },
+  { flag: '🇲🇽', code: '+52',   name: 'Mexico',          mask: '### ### ####' },
+  { flag: '🇲🇨', code: '+377',  name: 'Monaco',          mask: '## ## ## ##' },
+  { flag: '🇳🇴', code: '+47',   name: 'Noruega',         mask: '### ## ###' },
+  { flag: '🇵🇦', code: '+507',  name: 'Panama',          mask: '####-####' },
+  { flag: '🇵🇾', code: '+595',  name: 'Paraguai',        mask: '### ######' },
+  { flag: '🇵🇪', code: '+51',   name: 'Peru',            mask: '### ### ###' },
+  { flag: '🇵🇱', code: '+48',   name: 'Polônia',         mask: '### ### ###' },
+  { flag: '🇵🇷', code: '+1939', name: 'Porto Rico',      mask: '###-####' },
+  { flag: '🇵🇹', code: '+351',  name: 'Portugal',        mask: '### ### ###' },
+  { flag: '🇶🇦', code: '+974',  name: 'Quatar',          mask: '#### ####' },
+  { flag: '🇬🇧', code: '+44',   name: 'Reino Unido',     mask: '#### ######' },
+  { flag: '🇷🇺', code: '+7',    name: 'Russia',          mask: '(###) ###-##-##' },
+  { flag: '🇸🇬', code: '+65',   name: 'Singapura',       mask: '#### ####' },
+  { flag: '🇸🇾', code: '+963',  name: 'Síria',           mask: '### ### ###' },
+  { flag: '🇸🇪', code: '+46',   name: 'Suécia',          mask: '##-### ## ##' },
+  { flag: '🇨🇭', code: '+41',   name: 'Suíça',           mask: '## ### ## ##' },
+  { flag: '🇹🇷', code: '+90',   name: 'Turquia',         mask: '(###) ### ####' },
+  { flag: '🇺🇦', code: '+380',  name: 'Ucrânia',         mask: '## ### ## ##' },
+  { flag: '🇺🇾', code: '+598',  name: 'Uruguai',         mask: '# ### ## ##' },
+  { flag: '🇻🇪', code: '+58',   name: 'Venezuela',       mask: '###-#######' }
+];
+
+const DAY_KEYS = [ 'DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB' ];
 const MONTH_SHORT = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 const STATUS_CYCLE = [ 'pending', 'attended', 'excused', 'unexcused' ]; // ⚪️ -> 🟢 -> 🔵 -> 🔴
 const DEFAULT_COLORS = {cor1: getCssVar('--cor1'), cor2: getCssVar('--cor2'), cor3: getCssVar('--cor3')};
@@ -41,6 +96,7 @@ const state =
   fechamentoMonth: today.getMonth(),
   fechamentoYear: today.getFullYear(),
   expandedFechamentoKeys: new Set(),
+  selectedCountry: COUNTRIES[0],
   activeMsgKey: null};
 
 // ============================================================================
@@ -451,17 +507,20 @@ function buildWheel(colEl, items, formatter = v => v) {
   colEl.innerHTML = items.map(v => `<div class="wheel-item" data-val="${v}">${formatter(v)}</div>`).join('');
 }
 
-function getWheelValue(colEl, items) {
-  const idx = Math.round(colEl.scrollTop / 36);
+function getWheelValue(colEl, items, itemHeight = 36)
+{
+  const idx = Math.round(colEl.scrollTop / itemHeight);
   return items[Math.min(Math.max(idx, 0), items.length - 1)];
 }
 
-function setWheelValue(colEl, items, val) {
+function setWheelValue(colEl, items, val, itemHeight = 36)
+{
   const idx = items.indexOf(val);
-  if (idx >= 0) colEl.scrollTop = idx * 36;
+  if (idx >= 0) colEl.scrollTop = idx * itemHeight;
 }
 
-function setupAvulsaControls() {
+function setupAvulsaControls()
+{
   const timeCol = document.getElementById('avulsa-time-col');
   const priceCol = document.getElementById('avulsa-price-col');
   buildWheel(timeCol, WHEEL_TIMES);
@@ -534,7 +593,63 @@ function setupAvulsaControls() {
 // ============================================================================
 // 7. CLIENTES & INFO (ADD / EDIT CLIENT)
 // ============================================================================
-function renderClientesList() {
+
+function applyPhoneMask(rawValue, mask)
+{
+  const digits = String(rawValue || '').replace(/\D/g, '');
+  if (!digits) return '';
+  let result = '';
+  let dIdx = 0;
+
+  for (let i = 0; i < mask.length && dIdx < digits.length; i++) {
+    if (mask[i] === '#') {
+      result += digits[dIdx++];
+    } else {
+      result += mask[i];
+    }
+  }
+  // Append any extra digits if user types past standard length
+  if (dIdx < digits.length) {
+    result += digits.slice(dIdx);
+  }
+  return result;
+}
+
+function setSelectedCountry(country) {
+  state.selectedCountry = country;
+  document.getElementById('info-country-code').textContent = country.code;
+  document.getElementById('info-flag-emoji').textContent = country.flag;
+
+  const phoneInput = document.getElementById('info-phone');
+  phoneInput.placeholder = country.mask.replace(/#/g, '9');
+  phoneInput.value = applyPhoneMask(phoneInput.value, country.mask);
+}
+
+function renderCountryDropdown() {
+  const dropdown = document.getElementById('country-dropdown');
+  dropdown.innerHTML = COUNTRIES.map((c, idx) => {
+    const isSelected = c.name === state.selectedCountry.name && c.code === state.selectedCountry.code;
+    return `
+      <button type="button" class="country-option" data-idx="${idx}">
+        <span class="country-check">${isSelected ? '✓' : ''}</span>
+        <span class="country-flag">${c.flag}</span>
+        <span class="country-label">${c.code} &nbsp;${c.name}</span>
+      </button>
+    `;
+  }).join('');
+
+  dropdown.querySelectorAll('.country-option').forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const chosen = COUNTRIES[Number(opt.dataset.idx)];
+      setSelectedCountry(chosen);
+      dropdown.classList.add('hidden');
+    });
+  });
+}
+
+function renderClientesList()
+{
   const container = document.getElementById('clients-list');
   const days = state.settings.show_weekends
     ? ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM']
@@ -656,9 +771,12 @@ function openInfoScreen(clientId = null)
   state.editingClientId = clientId;
   const client = clientId ? state.clients.find(c => c.id === clientId) : null;
   const foto = document.getElementById('info-foto');
+  const matchedCountry = (client && client.country_code) ? (COUNTRIES.find(c => c.code === client.country_code) || COUNTRIES[0]) : COUNTRIES[0];
 
+  setSelectedCountry(matchedCountry);
   document.getElementById('info-name').value = client ? client.name : '';
-  document.getElementById('info-phone').value = client ? (client.phone || '') : '';
+  document.getElementById('info-phone').value = client ? applyPhoneMask(client.phone || '', matchedCountry.mask) : '';
+  document.getElementById('country-dropdown').classList.add('hidden');
   document.getElementById('info-rate').value = client ? client.hourly_rate : state.settings.default_price;
   state.selectedColor = client ? client.card_color : '#00B2E3';
   setCssSelectedColor(client ? client.card_color : getCssSelectedColor());
@@ -675,18 +793,49 @@ function openInfoScreen(clientId = null)
     ? ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM']
     : ['SEG', 'TER', 'QUA', 'QUI', 'SEX'];
   const sched = client?.weekly_schedule || {};
-  const box = document.getElementById('info-weekdays-box');
+
+    const box = document.getElementById('info-weekdays-box');
 
   box.innerHTML = days.map(day => {
     const activeTime = sched[day] || '';
-    return `<div class="schedule-day-row" data-day="${day}"> <button type="button" class="day-pill-btn ${activeTime ? 'active' : ''}">${day}</button> <input type="time" class="day-time-input ${activeTime ? '' : 'hidden'}" value="${activeTime || '12:00'}" step="900" /> </div>`;
+    const displayTime = activeTime || '12:00';
+    return `
+      <div class="schedule-day-row" data-day="${day}" data-time="${displayTime}">
+        <button type="button" class="day-pill-btn ${activeTime ? 'active' : ''}">${day}</button>
+        <div class="ios-wheel direct-day-wheel ${activeTime ? '' : 'hidden'}">
+          <div class="wheel-highlight"></div>
+          <div class="wheel-col"></div>
+        </div>
+      </div>
+    `;
   }).join('');
 
-  box.querySelectorAll('.day-pill-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      btn.classList.toggle('active');
-      const timeInput = btn.parentElement.querySelector('.day-time-input');
-      timeInput.classList.toggle('hidden', !btn.classList.contains('active'));
+  box.querySelectorAll('.schedule-day-row').forEach(row => {
+    const dayBtn = row.querySelector('.day-pill-btn');
+    const wheelWrap = row.querySelector('.ios-wheel');
+    const wheelCol = row.querySelector('.wheel-col');
+
+    buildWheel(wheelCol, WHEEL_TIMES);
+
+    // Position existing active wheels immediately once visible
+    if (!wheelWrap.classList.contains('hidden')) {
+      requestAnimationFrame(() => {
+        setWheelValue(wheelCol, WHEEL_TIMES, row.dataset.time || '12:00', 28);
+      });
+    }
+
+    // Update data-time live as the user rolls the wheel up or down
+    wheelCol.addEventListener('scroll', () => {
+      row.dataset.time = getWheelValue(wheelCol, WHEEL_TIMES, 28);
+    });
+
+    // Tapping SEG / TER / QUA toggles the day and immediately shows/hides its wheel
+    dayBtn.addEventListener('click', () => {
+      const isNowActive = dayBtn.classList.toggle('active');
+      wheelWrap.classList.toggle('hidden', !isNowActive);
+      if (isNowActive) {
+        setWheelValue(wheelCol, WHEEL_TIMES, row.dataset.time || '12:00', 28);
+      }
     });
   });
 
@@ -707,6 +856,24 @@ function setupClientInfoControls()
 
   });
 
+  const phoneInput = document.getElementById('info-phone');
+  const flagBtn = document.getElementById('info-flag-btn');
+  const countryDropdown = document.getElementById('country-dropdown');
+
+  phoneInput.addEventListener('input', () => {phoneInput.value = applyPhoneMask(phoneInput.value, state.selectedCountry.mask);});
+
+  flagBtn.addEventListener('click', (e) =>
+  {
+    e.stopPropagation();
+    renderCountryDropdown();
+    countryDropdown.classList.toggle('hidden');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.phone-row-wrap')) {countryDropdown.classList.add('hidden');}
+  });
+
+
   // Auto-save when '<' is tapped if name is present; discard all changes if name is empty
   document.getElementById('btn-back-info').addEventListener('click', async () => {
     const name = document.getElementById('info-name').value.trim();
@@ -723,14 +890,15 @@ function setupClientInfoControls()
     const weekly_schedule = {};
     document.querySelectorAll('.schedule-day-row').forEach(row => {
       const btn = row.querySelector('.day-pill-btn');
-      const input = row.querySelector('.day-time-input');
       if (btn.classList.contains('active')) {
-        weekly_schedule[row.dataset.day] = input.value;
+        weekly_schedule[row.dataset.day] = row.dataset.time || '12:00';
       }
     });
 
+
     const payload = {
       name,
+      country_code: state.selectedCountry.code,
       phone: document.getElementById('info-phone').value.trim(),
       hourly_rate: Number(document.getElementById('info-rate').value),
       card_color: state.selectedColor,
@@ -895,7 +1063,7 @@ function renderFechamento() {
       if (!client) return;
       const key = String(client.id);
       if (!grouped[key]) {
-        grouped[key] = { key, name: client.name, phone: client.phone, color: client.card_color, total: 0, items: [], monthTotals: {} };
+        grouped[key] = { key, name: client.name, countryCode: client.country_code || '+55', phone: client.phone, color: client.card_color, total: 0, items: [], monthTotals: {} };
       }
       const amt = (l.status === 'attended' || l.status === 'unexcused') ? Number(l.price) : 0;
       const ym = l.session_date.slice(0, 7); // 'YYYY-MM'
@@ -914,6 +1082,7 @@ function renderFechamento() {
         grouped[key] = {
           key,
           name: client ? client.name : sc.guest_name,
+          countryCode: client.country_code || '+55',
           phone: client?.phone || '',
           color: client ? client.card_color : '#00B2E3',
           total: 0,
@@ -1066,10 +1235,10 @@ function renderFechamento() {
     });
   });
 
-
 }
 
-async function shareReceiptViaWhatsApp(group) {
+async function shareReceiptViaWhatsApp(group)
+{
   const canvas = document.getElementById('receipt-canvas');
   const ctx = canvas.getContext('2d');
   const h = Math.max(760, 560 + group.items.length * 52);
@@ -1134,14 +1303,20 @@ async function shareReceiptViaWhatsApp(group) {
   });
 
   // Share PNG via Web Share API (opens WhatsApp directly on mobile)
-  canvas.toBlob(async (blob) => {
+  canvas.toBlob(async (blob) =>
+  {
     const file = new File([blob], `fechamento-${group.name}.png`, { type: 'image/png' });
     const textSummary = `Olá ${group.name}, segue o fechamento: Valor total R$ ${group.total}. ${state.settings.fechamento_msg}`;
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (navigator.canShare && navigator.canShare({ files: [ file ] }))
+    {
       await navigator.share({ files: [file], text: textSummary });
-    } else {
+    }
+    else
+    {
+      const cleanCode = (group.countryCode || '+55').replace(/\D/g, '');
       const cleanPhone = (group.phone || '').replace(/\D/g, '');
-      const waUrl = `https://wa.me/${cleanPhone ? '55' + cleanPhone : ''}?text=${encodeURIComponent(textSummary)}`;
+      const fullNumber = cleanPhone ? `${cleanCode}${cleanPhone}` : '';
+      const waUrl = `https://wa.me{fullNumber}?text=${encodeURIComponent(textSummary)}`;
       window.open(waUrl, '_blank');
     }
   }, 'image/png');
