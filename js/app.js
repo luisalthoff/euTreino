@@ -122,10 +122,11 @@ function setupNavigation()
       btn.classList.add('active');
       const target = btn.dataset.target;
       showView(target);
-      if (target === 'view-fechamento')
-      {
-        syncFechamentoDefaults();
-        renderFechamento();
+      if (target === 'view-fechamento') {
+        requestAnimationFrame(() => {
+          syncFechamentoDefaults();
+          renderFechamento();
+        });
       }
     });
   });
@@ -932,12 +933,23 @@ function setupFechamentoControls()
   buildWheel(monthCol, MONTH_SHORT);
   buildWheel(yearCol, years);
 
-  monthCol.addEventListener('scroll', () =>
-  {
+  let monthSettleTimer = null;
+  function syncFechamentoMonthWheel() {
     const val = getWheelValue(monthCol, MONTH_SHORT);
-    state.fechamentoMonth = MONTH_SHORT.indexOf(val);
-    renderFechamento();
+    const idx = MONTH_SHORT.indexOf(val);
+    if (idx >= 0 && idx !== state.fechamentoMonth) {
+      state.fechamentoMonth = idx;
+      renderFechamento();
+    }
+  }
+
+  monthCol.addEventListener('scroll', () => {
+    syncFechamentoMonthWheel();
+    clearTimeout(monthSettleTimer);
+    monthSettleTimer = setTimeout(syncFechamentoMonthWheel, 90);
   });
+  
+  monthCol.addEventListener('scrollend', syncFechamentoMonthWheel);
 
   yearCol.addEventListener('scroll', () =>
   {
