@@ -435,19 +435,39 @@ function buildWheel(colEl, items, formatter = v => v) {
   colEl.innerHTML = items.map(v => `<div class="wheel-item" data-val="${v}">${formatter(v)}</div>`).join('');
 }
 
-function getWheelValue(colEl, items, fallbackHeight = 36) {
-  const firstItem = colEl.querySelector('.wheel-item');
-  const itemHeight = firstItem ? firstItem.getBoundingClientRect().height : fallbackHeight;
-  const idx = Math.round(colEl.scrollTop / itemHeight);
-  return items[Math.min(Math.max(idx, 0), items.length - 1)];
+function getWheelValue(colEl, items) {
+  const itemEls = colEl.querySelectorAll('.wheel-item');
+  if (!itemEls.length) return items[0];
+
+  const colRect = colEl.getBoundingClientRect();
+  const centerY = colRect.top + colRect.height / 2;
+
+  let closestIdx = 0;
+  let minDistance = Infinity;
+
+  itemEls.forEach((el, idx) => {
+    const rect = el.getBoundingClientRect();
+    const itemCenterY = rect.top + rect.height / 2;
+    const dist = Math.abs(centerY - itemCenterY);
+    if (dist < minDistance) {
+      minDistance = dist;
+      closestIdx = idx;
+    }
+  });
+
+  return items[closestIdx];
 }
 
-function setWheelValue(colEl, items, val, fallbackHeight = 36) {
-  const firstItem = colEl.querySelector('.wheel-item');
-  const itemHeight = firstItem ? firstItem.getBoundingClientRect().height : fallbackHeight;
+function setWheelValue(colEl, items, val) {
+  const itemEls = colEl.querySelectorAll('.wheel-item');
   const idx = items.indexOf(val);
-  if (idx >= 0) colEl.scrollTop = idx * itemHeight;
+  if (idx < 0 || !itemEls[idx]) return;
+
+  // Scroll the target item directly into the vertical center of colEl
+  const target = itemEls[idx];
+  colEl.scrollTop = target.offsetTop - (colEl.clientHeight / 2) + (target.offsetHeight / 2);
 }
+
 
 function setupAvulsaControls()
 {
