@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'euTreino-';
-const CACHE_NAME = 'euTreino-v2.1';
+const CACHE_NAME = 'euTreino-v2.2';
 const ASSETS = [
   "./",
   "index.html",
@@ -19,6 +19,8 @@ const ASSETS = [
   "img/foto.png",
   "img/i192.png",
   "img/i512.png",
+  "img/imgBWAvulsa.png",
+  "img/imgBWAjuda.png"
 ];
 
 self.addEventListener('install', (e) => {
