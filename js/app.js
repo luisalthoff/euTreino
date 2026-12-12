@@ -12,8 +12,12 @@ const DAY_KEYS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
 const MONTH_SHORT = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 const STATUS_CYCLE = ['pending', 'attended', 'excused', 'unexcused']; // ⚪️ -> 🟢 -> 🔵 -> 🔴
 
-const state = {
-  settings: {
+const today = new Date();
+
+const state =
+{
+  settings:
+  {
     trainer_name: 'Bea Meinhardt Cazula',
     trainer_subtitle: 'FITNESS & PERSONAL TRAINER',
     default_price: 150,
@@ -26,22 +30,24 @@ const state = {
   attendanceLogs: [],
   singleClasses: [],
   payments:[],
-  selectedDate: new Date(2026, 10, 16), // Default: Nov 16, 2026 (Monday)
-  viewYear: 2026,
-  viewMonth: 10,
+  selectedDate: today,
+  viewYear: today.getFullYear(),
+  viewMonth: today.getMonth(),
   isCalendarCollapsed: false,
   editingClientId: null,
-  selectedColor: '#00B2E3',
- fechamentoMode: 'mes', // 'mes' | 'ano' | 'datas'
-  fechamentoMonth: 10,
-  fechamentoYear: 2026,
+  selectedColor: getCssSelectedColor(),
+  fechamentoMode: 'mes', // 'mes' | 'ano' | 'datas'
+  fechamentoMonth: today.getMonth(),
+  fechamentoYear: today.getFullYear(),
   expandedFechamentoKeys: new Set(),
   activeMsgKey: null};
 
 // ============================================================================
 // 3. INITIALIZATION & DATA LOADING
 // ============================================================================
-async function initApp() {
+
+async function initApp()
+{
   populatePriceSelects();
   setupNavigation();
   setupAgendaControls();
@@ -49,7 +55,6 @@ async function initApp() {
   setupClientInfoControls();
   setupFechamentoControls();
   setupAjustesControls();
-
   await loadAllData();
   renderAll();
 }
@@ -641,10 +646,12 @@ function renderClientesList() {
 
 function openInfoScreen(clientId = null)
 {
+  setCssSelectedColor(client ? client.card_color : getCssSelectedColor());
+
   state.editingClientId = clientId;
   const client = clientId ? state.clients.find(c => c.id === clientId) : null;
   const foto = document.getElementById('info-foto');
-  
+
   document.getElementById('info-name').value = client ? client.name : '';
   document.getElementById('info-phone').value = client ? (client.phone || '') : '';
   document.getElementById('info-rate').value = client ? client.hourly_rate : state.settings.default_price;
@@ -656,6 +663,12 @@ function openInfoScreen(clientId = null)
   colorInput.value = state.selectedColor;
   colorBtn.style.background = state.selectedColor;
   foto.style.background = state.selectedColor;
+  sw.addEventListener('click', () => {
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  sw.classList.add('active');
+  setCssSelectedColor(sw.dataset.color);
+});
+
 
   // Render weekday toggles + time inputs
   const days = state.settings.show_weekends
@@ -1141,7 +1154,21 @@ async function shareReceiptViaWhatsApp(group) {
 }
 
 // ============================================================================
-// 9. AJUSTES (SETTINGS)
+// 9. COLORS
+// ============================================================================
+function getCssSelectedColor() {
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue('--selected-color')
+    .trim();
+}
+
+function setCssSelectedColor(color) {
+  document.documentElement.style.setProperty('--selected-color', color);
+  state.selectedColor = color;
+}
+
+// ============================================================================
+// 10. AJUSTES (SETTINGS)
 // ============================================================================
 function syncAjustesUI() {
   document.getElementById('set-default-rate').value = state.settings.default_price;
