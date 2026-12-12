@@ -155,7 +155,8 @@ function formatDateBR(dateStr) {
   return `${d}/${m}`;
 }
 
-function getContrastColor(hex) {
+function getContrastColor(hex)
+{
   if (!hex || !hex.startsWith('#')) return '#111111';
   const clean = hex.replace('#', '');
   const fullHex = clean.length === 3
@@ -164,10 +165,10 @@ function getContrastColor(hex) {
   const r = parseInt(fullHex.substring(0, 2), 16);
   const g = parseInt(fullHex.substring(2, 4), 16);
   const b = parseInt(fullHex.substring(4, 6), 16);
-  // Standard YIQ perceptual brightness formula
   const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  return yiq >= 145 ? '#111111' : '#ffffff';
+  return yiq >= 175 ? '#111111' : '#ffffff';
 }
+
 
 
 function populatePriceSelects() {
