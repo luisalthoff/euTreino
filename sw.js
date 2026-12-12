@@ -17,9 +17,9 @@ const ASSETS = [
   'img/clientes0.png',
   'img/clientes1.png',
   'img/day.png',
-  'img/delete.png',
   'img/fechamento0.png',
   'img/fechamento1.png',
+  'img/foto1.png',
   'img/i192.png',
   'img/i512.png'
 ];
