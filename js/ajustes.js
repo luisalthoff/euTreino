@@ -61,8 +61,6 @@ function setupAjustesControls()
     });
   });
 
-  localStorage.setItem("euTreino_cor1", cor1);
-
   document.getElementById("set-duration-btn").addEventListener("click", (e) => {
     const next = Number(state.settings.class_duration) === 60 ? 45 : 60;
     e.target.textContent = next;
