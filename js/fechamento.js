@@ -281,7 +281,7 @@ function renderFechamento()
     }
 
     const badgeClass = g.isPaid ? 'pay-badge paid' : 'pay-badge unpaid';
-    const badgeLabel = g.isPaid ? '✅' : '🅾️';
+    const badgeLabel = g.isPaid ? '✅' : '🛑';
     const textColor = getContrastColor(g.color);
     const isExpanded = state.expandedFechamentoKeys.has(g.key);
 
