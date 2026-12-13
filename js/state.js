@@ -12,37 +12,6 @@ const DEFAULT_COLORS =
   cor3: getCssVar("--cor3"),
 };
 
-const state =
-{
-  settings:
-  {
-    trainer_name: "Bea Meinhardt Cazula",
-    trainer_subtitle: "FITNESS & PERSONAL TRAINER",
-    default_price: 150,
-    class_duration: 60,
-    show_weekends: false,
-    fechamento_msg: "Obrigada! ☺️🙏 Bora pra mais um mês!!",
-    birthday_msg: "Feliz aniversário! 🎉🎂 Tudo de bom hoje e sempre!",
-    ...DEFAULT_COLORS,
-  },
-  clients: [],
-  attendanceLogs: [],
-  singleClasses: [],
-  payments: [],
-  selectedDate: TODAY,
-  viewYear: TODAY.getFullYear(),
-  viewMonth: TODAY.getMonth(),
-  isCalendarCollapsed: false,
-  editingClientId: null,
-  selectedColor: getCssSelectedColor(),
-  fechamentoMode: "mes", // 'mes' | 'ano' | 'datas'
-  fechamentoMonth: TODAY.getMonth(),
-  fechamentoYear: TODAY.getFullYear(),
-  expandedFechamentoKeys: new Set(),
-  selectedCountry: COUNTRIES[0],
-  activeMsgKey: null,
-};
-
 const COUNTRIES = [
   { flag: "🇧🇷", code: "+55", name: "Brasil", mask: "(##) #####-####" },
   { flag: "🇿🇦", code: "+27", name: "África do Sul", mask: "## ### ####" },
@@ -110,6 +79,35 @@ for (let h = 6; h <= 22; h++) {
   );
 }WHEEL_TIMES.push("23:00");
 const WHEEL_PRICES = Array.from({ length: 61 }, (_, i) => i * 5); // R$ 0 to R$ 300
+
+const state = {
+  settings: {
+    trainer_name: "Bea Meinhardt Cazula",
+    trainer_subtitle: "FITNESS & PERSONAL TRAINER",
+    default_price: 150,
+    class_duration: 60,
+    show_weekends: false,
+    fechamento_msg: "Obrigada! ☺️🙏 Bora pra mais um mês!!",
+    birthday_msg: "Feliz aniversário! 🎉🎂 Tudo de bom hoje e sempre!",
+    ...DEFAULT_COLORS,
+  },
+  clients: [],
+  attendanceLogs: [],
+  singleClasses: [],
+  payments: [],
+  selectedDate: TODAY,
+  viewYear: TODAY.getFullYear(),
+  viewMonth: TODAY.getMonth(),
+  isCalendarCollapsed: false,
+  editingClientId: null,
+  selectedColor: getCssSelectedColor(),
+  fechamentoMode: "mes", // 'mes' | 'ano' | 'datas'
+  fechamentoMonth: TODAY.getMonth(),
+  fechamentoYear: TODAY.getFullYear(),
+  expandedFechamentoKeys: new Set(),
+  selectedCountry: COUNTRIES[0],
+  activeMsgKey: null,
+};
 
 //===============================================================
 
