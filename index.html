@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" id="meta-theme-color" content="#00ff00">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="euTreino">
@@ -17,10 +16,7 @@
   
   <script>
     const savedCor1 = localStorage.getItem('euTreino_cor1');
-    if (savedCor1) {
-      document.documentElement.style.setProperty('--cor1', savedCor1);
-      document.getElementById('meta-theme-color').setAttribute('content', savedCor1);
-    }
+    if (savedCor1) {document.documentElement.style.setProperty('--cor1', savedCor1);}
   </script>
   
   <link rel="stylesheet" href="css/base.css" />
