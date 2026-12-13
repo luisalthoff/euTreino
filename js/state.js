@@ -106,7 +106,7 @@ const state = {
   fechamentoYear: TODAY.getFullYear(),
   expandedFechamentoKeys: new Set(),
   selectedCountry: COUNTRIES[0],
-  activeMsgKey: null,
+  activeMsgKey: null
 };
 
 //===============================================================
