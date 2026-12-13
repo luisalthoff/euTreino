@@ -14,6 +14,15 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="img/i192.png">
   <link rel="apple-touch-icon" href="img/i192.png">
+  
+  <script>
+    const savedCor1 = localStorage.getItem('euTreino_cor1');
+    if (savedCor1) {
+      document.documentElement.style.setProperty('--cor1', savedCor1);
+      document.getElementById('meta-theme-color').setAttribute('content', savedCor1);
+    }
+  </script>
+  
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/wheels.css" />
   <link rel="stylesheet" href="css/agenda.css" />

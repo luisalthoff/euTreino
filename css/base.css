@@ -29,9 +29,8 @@ html, body {
   height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--cor1);
+  background-color: var(--cor1);
   overflow: hidden;
-  scrollbar-width: none;
 }
 
 html::-webkit-scrollbar,

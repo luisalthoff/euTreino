@@ -5,12 +5,12 @@ const SUPABASE_ANON_KEY = "sb_publishable_czOkclUth1KCPz9FFiw2fg_9ghWcbdG";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 //-------------------------------------------------------------------------
 
-const DEFAULT_COLORS =
-{
-  cor1: getCssVar("--cor1"),
-  cor2: getCssVar("--cor2"),
-  cor3: getCssVar("--cor3"),
+const DEFAULT_COLORS = {
+  cor1: "#ff7a01",
+  cor2: "#be38f3",
+  cor3: "#4e4e4e",
 };
+
 
 const COUNTRIES = [
   { flag: "🇧🇷", code: "+55", name: "Brasil", mask: "(##) #####-####" },

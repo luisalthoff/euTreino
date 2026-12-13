@@ -13,27 +13,28 @@ function applyThemeColors() {
   const metaTheme = document.getElementById("meta-theme-color");
   if (metaTheme) metaTheme.setAttribute("content", cor1);
 
+  localStorage.setItem("euTreino_cor1", cor1);
+
   const c1 = document.getElementById("set-cor1");
   const c2 = document.getElementById("set-cor2");
   const c3 = document.getElementById("set-cor3");
   if (c1) c1.value = cor1;
   if (c2) c2.value = cor2;
   if (c3) c3.value = cor3;
+  
 }
 
-function syncAjustesUI() {
-  document.getElementById("set-default-rate").value =
-    state.settings.default_price;
-  document.getElementById("set-duration-btn").textContent =
-    state.settings.class_duration;
-  document.getElementById("set-weekends").checked =
-    state.settings.show_weekends;
-  document.getElementById("set-trainer-name").value =
-    state.settings.trainer_name;
+function syncAjustesUI()
+{
+  document.getElementById("set-default-rate").value = state.settings.default_price;
+  document.getElementById("set-duration-btn").textContent = state.settings.class_duration;
+  document.getElementById("set-weekends").checked = state.settings.show_weekends;
+  document.getElementById("set-trainer-name").value = state.settings.trainer_name;
   applyThemeColors();
 }
 
-function setupAjustesControls() {
+function setupAjustesControls()
+{
   ["cor1", "cor2", "cor3"].forEach((key) => {
     const input = document.getElementById(`set-${key}`);
     if (!input) return;
@@ -47,6 +48,7 @@ function setupAjustesControls() {
         );
         const metaTheme = document.getElementById("meta-theme-color");
         if (metaTheme) metaTheme.setAttribute("content", val);
+        localStorage.setItem("euTreino_cor1", val);
       } else if (key === "cor2") {
         document.documentElement.style.setProperty(
           "--cor2-text",
@@ -58,6 +60,8 @@ function setupAjustesControls() {
       saveSettings({ [key]: e.target.value });
     });
   });
+
+  localStorage.setItem("euTreino_cor1", cor1);
 
   document.getElementById("set-duration-btn").addEventListener("click", (e) => {
     const next = Number(state.settings.class_duration) === 60 ? 45 : 60;
@@ -115,17 +119,19 @@ function setupAjustesControls() {
     });
 
   const resetColorsBtn = document.getElementById("btn-reset-colors");
-  if (resetColorsBtn) {
-    resetColorsBtn.addEventListener("click", async () => {
+  if (resetColorsBtn)
+  {
+    resetColorsBtn.addEventListener("click", async () =>
+    {
       const root = document.documentElement.style;
       ["--cor1", "--cor1-text", "--cor2", "--cor2-text", "--cor3"].forEach(
         (prop) => {
           root.removeProperty(prop);
         },
       );
-
       state.settings = { ...state.settings, ...DEFAULT_COLORS };
       applyThemeColors();
+      localStorage.removeItem("euTreino_cor1");
       await saveSettings(DEFAULT_COLORS);
     });
   }
