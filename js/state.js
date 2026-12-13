@@ -27,6 +27,7 @@ const DEFAULT_COLORS =
   cor3: getCssVar('--cor3')
 };
 
+const today = new Date();
 const state =
 {
   settings: {
