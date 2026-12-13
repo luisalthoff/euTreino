@@ -103,8 +103,8 @@ body::-webkit-scrollbar {
   align-items: center;
   justify-content: space-between;
   padding-inline: 10px;
-  /*padding-top: calc(env(safe-area-inset-top) + 6px);
-  min-height: calc(54px + env(safe-area-inset-top));
+  padding-top: calc(env(safe-area-inset-top) + 6px);
+  /*min-height: calc(54px + env(safe-area-inset-top));
   flex-shrink: 0;*/
   position: relative;
   z-index: 10;
@@ -179,7 +179,7 @@ body::-webkit-scrollbar {
   display: flex;
   border-top: 1px solid var(--border);
   background: #f1f1f1;
-  padding: 6px 0 8px; /* Compact bottom padding instead of 34px safe-area-inset-bottom */
+  padding: 6px 0 8px; 
   flex-shrink: 0;
 }
 
