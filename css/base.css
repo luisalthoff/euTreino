@@ -188,6 +188,7 @@ body::-webkit-scrollbar {
    ============================================================================ */
 
 .bottom-nav {
+  position: fixed;
   display: flex;
   border-top: 1px solid var(--border);
   padding: 36px 20px;
