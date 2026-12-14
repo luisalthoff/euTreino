@@ -50,21 +50,31 @@ body::-webkit-scrollbar {
   overflow: hidden;
 }
 
-/*
-.app-shell 
-{
+.top-bar {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-
-  padding-top: env(safe-area-inset-top);
-
-  background-color: var(--cor1);
-
+  width: 100%;
   z-index: 1000;
+  display: flex;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  background: var(--cor1);
+  color: var(--cor1-text);
+  align-items: center;
+  justify-content: space-between;
 }
-*/
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  display: flex;
+  border-top: 1px solid var(--border);
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  background: #f1f1f1;
+}
 
 .view {
   display: none;
@@ -106,20 +116,7 @@ body::-webkit-scrollbar {
    2. TOP BAR & MASK ICONS
    ============================================================================ */
 
-.top-bar {
-  background: var(--cor1);
-  color: var(--cor1-text);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: 10px;
-  padding-block: 20px;
-  /*padding-top: calc(env(safe-area-inset-top) + 6px);
-  min-height: calc(54px + env(safe-area-inset-top));
-  flex-shrink: 0;
-  position: relative;
-  z-index: 10;*/
-}
+/* AQUI TOP-NAV */
 
 
 .top-bar h1 {
@@ -137,8 +134,9 @@ body::-webkit-scrollbar {
   background: none;
   border: none;
   color: var(--cor1-text);
-  font-size: 1.05rem;
   cursor: pointer;
+  width: 32px;
+  height: 32px;
 }
 
 .icon-chevron-back {
@@ -150,8 +148,8 @@ body::-webkit-scrollbar {
 }
 
 .header-mask-icon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   background-color: var(--cor1-text);
   -webkit-mask-size: contain;
   mask-size: contain;
@@ -186,17 +184,7 @@ body::-webkit-scrollbar {
    3. BOTTOM NAVIGATION
    ============================================================================ */
 
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
-  display: flex;
-  border-top: 1px solid var(--border);
-  padding: 36px 20px calc(36px + env(safe-area-inset-bottom));
-  background: #f1f1f1;
-}
+/*AQUI BOT NAV */
 
 .nav-item {
   flex: 1;
