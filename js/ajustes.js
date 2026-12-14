@@ -63,6 +63,11 @@ function setupAjustesControls()
   });
 */
 
+function trocaCor()
+{
+  document.getElementById("cor-tema").setAttribute('content', "#00FF00");
+
+}
   const input = document.getElementById("set-cor1");
   if (!input) return;
 
