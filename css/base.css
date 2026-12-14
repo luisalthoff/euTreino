@@ -17,7 +17,7 @@
   --corCard: #12a1c1;
 }
 
-* {
+*{
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -26,57 +26,51 @@
   font-weight: 400;
 }
 
-body, html {
+html, body 
+{
   height: 100%;
-  background: #ececec;
-  color: var(--text);
+  margin: 0;
+  padding: 0;
+  background: var(--cor1);
   overflow: hidden;
+  scrollbar-width: none;
 }
-
 
 html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
 .app-shell {
-  position: relative;
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
   background: var(--bg);
-  box-shadow: 0 0 24px rgba(0,0,0,0.08);
   overflow: hidden;
 }
 
-.top-bar {
+.top-bar 
+{
   background: var(--cor1);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-  min-height: calc(52px + env(safe-area-inset-top));
+  padding-inline: 10px;
+  min-height: 54px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 10;
 }
 
-
-.bottom-nav {
-  display: flex;
-  border-top: 1px solid var(--border);
-  background: #f9f9f9;
-  padding: 6px 0;
-  flex-shrink: 0;
-}
-
-.view {
+.view 
+{
   display: none;
   flex-direction: column;
   flex: 1;
   overflow: hidden;
 }
-
 .view.active {
   display: flex;
-
 }
 
 .modal-view {
