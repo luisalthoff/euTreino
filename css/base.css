@@ -17,22 +17,26 @@
   --corCard: #12a1c1;
 }
 
-* {
+*{
   box-sizing: border-box;
   margin: 0;
   padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
-  font-weight: 300;
+  font-weight: 400;
 }
 
-html, body {
+html, body 
+{
   height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--orange);
+  background: var(--cor1);
   overflow: hidden;
+  scrollbar-width: none;
 }
+
+html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
 .app-shell {
   position: fixed;
@@ -45,21 +49,34 @@ html, body {
   overflow: hidden;
 }
 
-.top-bar {
-  background: var(--orange);
-  color: #ffffff;
+.reset-colors-row 
+{
+  color: var(--cor2);
+  justify-content: space-between;
+}
+
+.reset-badge 
+{
+  font-size: 1.2rem;
+ 
+}
+
+.top-bar 
+{
+  background: var(--cor1);
+  color: var(--cor1-text);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding-inline: 10px;
   min-height: 54px;
   flex-shrink: 0;
   position: relative;
   z-index: 10;
 }
 
-/* Views */
-.view {
+.view 
+{
   display: none;
   flex-direction: column;
   flex: 1;
@@ -68,6 +85,7 @@ html, body {
 .view.active {
   display: flex;
 }
+
 .modal-view {
   position: absolute;
   inset: 0;
@@ -82,13 +100,14 @@ html, body {
   overflow: hidden;
 }
 
-.bottom-nav {
-  display: flex;
+.bottom-nav
+{  display: flex;
   border-top: 1px solid var(--border);
-  background: #f9f9f9;
+  background: #f1f1f1;
   padding: 6px 0;
   flex-shrink: 0;
 }
+
 .scroll-pad {
   overflow-y: auto;
   padding: 16px;
