@@ -64,7 +64,7 @@ body::-webkit-scrollbar {
   left: 0;
   right: 0;
 
-  padding-top: env(safe-area-inset-top);
+  /*padding-top: env(safe-area-inset-top);*/
 
   background-color: var(--cor1);
 
