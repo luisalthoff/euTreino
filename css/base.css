@@ -26,9 +26,10 @@
 }
 
 html, body {
-  height: 100%;
+  /*height: 100%;
   height: 100dvh; 
   min-height: 100%;
+  */
   margin: 0;
   background-color: var(--cor1);
   /*overflow: hidden;*/
