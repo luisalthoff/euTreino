@@ -161,4 +161,6 @@ async function saveSettings(partial)
 {
   state.settings = { ...state.settings, ...partial };
   await sb.from("trainer_settings").upsert({ id: 1, ...state.settings });
+  const metaTheme = document.getElementById("meta-theme-color");
+  if (metaTheme) metaTheme.setAttribute("content", DEFAULT_THEME.cor1);
 }
