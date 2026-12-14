@@ -68,10 +68,14 @@ function setupAjustesControls()
 
   input.addEventListener("input", (e) => 
   {
-    const val = e.target.value;
-    const metaThemeColor = document.querySelector('.theme-color');
-    if (metaThemeColor) {
-    metaThemeColor.setAttribute('content', val);
+    const corN = e.target.value;
+  });
+
+  input.addEventListener("change", (e) => 
+  {
+    const meteCor = document.getElementById("cor-tema");
+    if (meteCor) {
+    meteCor.setAttribute('content', corN);
   }
 
   document.documentElement.style.setProperty('--corV', newColor);
