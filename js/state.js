@@ -123,6 +123,13 @@ function loadTheme() {
   return saved ? JSON.parse(saved) : DEFAULT_THEME;
 }
 
+function getCssSelectedColor()
+{
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue("--card-color")
+    .trim();
+}
+
 function setCssSelectedColor(color)
 {
   document.documentElement.style.setProperty("--card-color", color);
