@@ -12,9 +12,6 @@ function applyThemeColors() {
 
   const metaTheme = document.getElementById("meta-theme-color");
   if (metaTheme) metaTheme.setAttribute("content", cor1);
-
-  localStorage.setItem("euTreino_cor1", cor1);
-
   const c1 = document.getElementById("set-cor1");
   const c2 = document.getElementById("set-cor2");
   const c3 = document.getElementById("set-cor3");
@@ -48,7 +45,6 @@ function setupAjustesControls()
         );
         const metaTheme = document.getElementById("meta-theme-color");
         if (metaTheme) metaTheme.setAttribute("content", val);
-        localStorage.setItem("euTreino_cor1", val);
       } else if (key === "cor2") {
         document.documentElement.style.setProperty(
           "--cor2-text",
@@ -129,7 +125,6 @@ function setupAjustesControls()
       );
       state.settings = { ...state.settings, ...DEFAULT_COLORS };
       applyThemeColors();
-      localStorage.removeItem("euTreino_cor1");
       await saveSettings(DEFAULT_COLORS);
     });
   }

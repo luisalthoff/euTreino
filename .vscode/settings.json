@@ -1,0 +1,7 @@
+{
+    "editor.roundedSelection": false,
+    "editor.selectionHighlight": false,
+    "editor.columnSelection": true,
+    "editor.emptySelectionClipboard": false,
+    "editor.cursorSurroundingLines": 1
+}
