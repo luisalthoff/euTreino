@@ -20,7 +20,7 @@
 *{
   box-sizing: border-box;
   margin: 0;
-  padding: 10px;
+  padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
   font-weight: 400;
@@ -30,7 +30,6 @@ html, body {
   height: 100%;
   height: 100dvh; 
   min-height: 100%;
-  margin: 0;
   background-color: var(--cor1);
   overflow: hidden;
 }
@@ -42,8 +41,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   inset: 0;
   display: flex;
   flex-direction: column;
-  max-width: 480px;
-  margin: 0 auto;
   background: var(--cor1);
   overflow: hidden;
 }
@@ -73,7 +70,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 */
 .top-bar 
 {
-  position:relative;
   display: flex;
   background: var(--cor1);
   color: var(--cor1-text);
@@ -93,10 +89,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   display: flex;
   border-top: 1px solid var(--border);
   background: #f1f1f1;
-  padding: 6px 0;
+  padding: ;
   flex-shrink: 0;
 }
-
 
 .view 
 {
