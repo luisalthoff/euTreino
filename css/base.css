@@ -16,22 +16,20 @@
   --corCard: #12a1c1;
 }
 
-
-*{
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  -webkit-tap-highlight-color: transparent;
-  font-weight: 400;
-}
-
 html, body 
 {  
+  margin: 0;
+  padding: 0;
   background-color: var(--cor1);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /*box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  font-weight: 400;*/
 }
 
 html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
+
 
 .app-shell {
   position: fixed;
@@ -45,19 +43,16 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
 .top-bar 
 {
-  top: 0;
   display: flex;
   background: var(--cor1);
   color: var(--cor1-text);
-  padding: 20px 20px;
   align-items: center;
   justify-content: space-between;
-  min-height: 54px;
-  position: relative;
-  z-index: 10; 
-  /*
-  padding-block: 20px;*/
- 
+  padding-top: calc(16px + env(safe-area-inset-top)); 
+  padding-left: calc(16px + env(safe-area-inset-left));
+  padding-right: calc(16px + env(safe-area-inset-right));
+  padding-bottom: 16px;
+  
 }
 
 .bottom-nav
@@ -65,8 +60,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   display: flex;
   border-top: 1px solid var(--border);
   background: #f1f1f1;
-  padding: ;
-  flex-shrink: 0;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  padding-top: 12px;
 }
 
 .view 
