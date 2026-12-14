@@ -65,7 +65,7 @@ function setupAjustesControls()
 
 function trocaCor()
 {
-  document.getElementById("cor-tema").setAttribute('content', "#00FF00");
+  document.getElementById("cor-tema").setAttribute("content", "#FF0000");
 
 }
   const input = document.getElementById("set-cor1");
