@@ -115,11 +115,11 @@ body::-webkit-scrollbar {
   align-items: center;
   justify-content: space-between;
   padding-inline: 10px;
-  padding-top: calc(env(safe-area-inset-top) + 6px);
-  /*min-height: calc(54px + env(safe-area-inset-top));
-  flex-shrink: 0;*/
+  /*padding-top: calc(env(safe-area-inset-top) + 6px);
+  min-height: calc(54px + env(safe-area-inset-top));
+  flex-shrink: 0;
   position: relative;
-  z-index: 10;
+  z-index: 10;*/
 }
 
 
