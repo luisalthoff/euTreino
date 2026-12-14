@@ -26,14 +26,13 @@
   font-weight: 400;
 }
 
-html, body 
-{
+html, body {
   height: 100%;
+  height: 100dvh; 
+  min-height: 100%;
   margin: 0;
-  padding: 0;
-  background: var(--cor1);
+  background-color: var(--cor1);
   overflow: hidden;
-  scrollbar-width: none;
 }
 
 html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
@@ -45,7 +44,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   flex-direction: column;
   max-width: 480px;
   margin: 0 auto;
-  background: var(--bg);
+  background: var(--cor1);
   overflow: hidden;
 }
 
@@ -59,14 +58,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   -webkit-tap-highlight-color: transparent
 }
 
-html, body {
-  height: 100%;
-  height: 100dvh; 
-  min-height: 100%;
-  margin: 0;
-  background-color: var(--cor1);
-  overflow: hidden;
-}
+
 
 .app-shell {
   position: fixed;
@@ -87,6 +79,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   padding-inline: 10px;
+  padding-block: 20px;
   min-height: 54px;
   flex-shrink: 0;
   position: relative;
