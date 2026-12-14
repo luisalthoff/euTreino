@@ -32,29 +32,22 @@ function syncAjustesUI()
 
 function setupAjustesControls()
 {
-  ["cor1", "cor2", "cor3"].forEach((key) => {
-    const input = document.getElementById(`set-${key}`);
-    if (!input) return;
-    input.addEventListener("input", (e) => {
-      const val = e.target.value;
-      document.documentElement.style.setProperty(`--${key}`, val);
-      if (key === "cor1") {
-        document.documentElement.style.setProperty(
-          "--cor1-text",
-          getContrastColor(val),
-        );
-        const metaTheme = document.getElementById("meta-theme-color");
-        if (metaTheme) metaTheme.setAttribute("content", val);
-      } else if (key === "cor2") {
-        document.documentElement.style.setProperty(
-          "--cor2-text",
-          getContrastColor(val),
-        );
-      }
-    });
-    input.addEventListener("change", (e) => {
-      saveSettings({ [key]: e.target.value });
-    });
+  ["cor1", "cor2", "cor3"].forEach((key) => 
+    {
+      const input = document.getElementById(`set-${key}`);
+      if (!input) return;
+
+      input.addEventListener("input", (e) => 
+      {
+        const val = e.target.value;
+        state.settings[key] = val;
+        applyThemeColors();
+      });
+
+      input.addEventListener("change", (e) => 
+      {
+        saveSettings({ [key]: e.target.value });
+      });
   });
 
   document.getElementById("set-duration-btn").addEventListener("click", (e) => {
