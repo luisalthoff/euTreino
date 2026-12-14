@@ -31,6 +31,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  background: var(--bg);
   z-index: 2;
   transition: transform 0.22s ease;
   cursor: pointer;
@@ -72,6 +73,7 @@
   padding-left: 8px;
   color: var(--cor2);
   font-weight: 700;
+  background: none;
 }
 
 .foto-cards {
