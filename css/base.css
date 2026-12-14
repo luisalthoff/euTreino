@@ -188,8 +188,8 @@ body::-webkit-scrollbar {
    3. BOTTOM NAVIGATION
    ============================================================================ */
 
-.bottom-nav {
-  position: fixed;
+.bottom-nav 
+{
   bottom: 0;
   left: 0;
   right: 0;
