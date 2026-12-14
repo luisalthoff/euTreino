@@ -31,7 +31,7 @@ html, body
   height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--cor1);
+  background: #1e293b;
   overflow: hidden;
   scrollbar-width: none;
 }
@@ -51,7 +51,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
 .reset-colors-row 
 {
-  color: var(--cor2);
   justify-content: space-between;
 }
 
@@ -63,8 +62,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
 .top-bar 
 {
-  background: var(--cor1);
-  color: var(--cor1-text);
+  background: #1e293b;
   display: flex;
   align-items: center;
   justify-content: space-between;
