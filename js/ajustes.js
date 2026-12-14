@@ -63,7 +63,7 @@ function setupAjustesControls()
   });
 */
 
-  const input = document.getElementById("cor1");
+  const input = document.getElementById("set-cor1");
   if (!input) return;
 
   input.addEventListener("input", (e) => 
