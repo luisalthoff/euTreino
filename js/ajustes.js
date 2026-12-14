@@ -21,6 +21,17 @@ function applyThemeColors() {
   
 }
 
+function setaCor(newColor) {
+  // 1. Updates Safari browser chrome
+  const metaThemeColor = document.querySelector('.theme-color');
+  if (metaThemeColor) {
+    metaThemeColor.setAttribute('content', newColor);
+  }
+
+  // 2. Updates PWA top status bar fill & bottom safe area
+  document.documentElement.style.setProperty('--app-theme-color', newColor);
+}
+
 function syncAjustesUI()
 {
   document.getElementById("set-default-rate").value = state.settings.default_price;
@@ -30,6 +41,7 @@ function syncAjustesUI()
   applyThemeColors();
 }
 
+/*
 function setupAjustesControls()
 {
   ["cor1", "cor2", "cor3"].forEach((key) => 
@@ -49,7 +61,23 @@ function setupAjustesControls()
         saveSettings({ [key]: e.target.value });
       });
   });
+*/
 
+  const input = document.getElementById("cor1");
+  if (!input) return;
+
+  input.addEventListener("input", (e) => 
+  {
+    const val = e.target.value;
+    const metaThemeColor = document.querySelector('.theme-color');
+    if (metaThemeColor) {
+    metaThemeColor.setAttribute('content', val);
+  }
+
+  document.documentElement.style.setProperty('--corV', newColor);
+
+  });
+  
   document.getElementById("set-duration-btn").addEventListener("click", (e) => {
     const next = Number(state.settings.class_duration) === 60 ? 45 : 60;
     e.target.textContent = next;
