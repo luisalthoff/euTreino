@@ -26,10 +26,8 @@ html, body
   height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--cor3);
   overflow: hidden;
   scrollbar-width: none;
-  background-color: var(--cor1);
 }
 
 html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
@@ -853,10 +851,10 @@ BOTTOM NAV
 }
 
 .bottom-nav
-{  display: flex;
-  border-top: 1px solid var(--border);
-  background: #f1f1f111;
-  
+{  
+  display: flex;
+  background-color: #f1f1f1;
+  padding-block: 10px;
   flex-shrink: 0;
 }
 
@@ -868,7 +866,6 @@ BOTTOM NAV
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
   color: var(--muted);
   cursor: pointer;
 }
