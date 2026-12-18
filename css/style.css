@@ -108,6 +108,11 @@ main
   flex: 1;
   overflow: hidden;
 }
+
+.view.fechamento{
+  background-color: var(--border);
+}
+
 .view.active {
   display: flex;
 }
@@ -684,6 +689,7 @@ Calendar Controls & Collapsible Grid
   cursor: pointer;
   margin-bottom: 8px;
 }
+
 .fechamento-line {
   display: flex;
   align-items: center;
@@ -691,6 +697,7 @@ Calendar Controls & Collapsible Grid
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
   font-size: 0.95rem;
+  background-color: yellow;
 }
 .fechamento-line:last-child {
   border-bottom: none;
@@ -946,8 +953,8 @@ BOTTOM NAV
 /* Fechamento Payment Summary & Badges */
 .fechamento-summary 
 {
-  display: flex;
   margin-bottom: 10px;
+  margin-left: 10px;
 }
 
 .summary-text {
@@ -956,38 +963,63 @@ BOTTOM NAV
   opacity: 0.5
 }
 
-.summary-badge{
-  font-size: 1.1rem;
-  margin-left: 10px;
+.summary-badge-pos{
+  font-size: 1.25rem;
+  padding: 0px;
+}
+
+.summary-badge-neg{
+  border: solid 2px #aa0a0a;
+  border-radius: 4px;
+  font-size: 1.1rem;  
 }
 
 .bar-main-text {
   flex: 1;
   padding-right: 8px;
 }
+
 .bar-right-actions {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+
 .pay-badge {
   background: transparent;
   border: none;
-  padding: 2px 4px;
+  padding: 0;
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
 }
+
+.pay-badge.unpaid
+{
+  border: solid 2px #aa0a0a;
+  border-radius: 4px;
+  font-size: 1.1rem;
+}
+
 .pay-badge:active {
   transform: scale(0.9);
 }
 
+.fecha-top{
+  background-color: var(--border);
+}
+
+.fecha-bot{
+  background-color: white;
+  padding: 20px;
+}
+
 .fechamento-group.is-paid .fechamento-bar {
   opacity: 0.82;
-  background: blue;
 }
 
 .fechamento-row {
+  
   display: flex;
   align-items: flex-start;
   gap: 10px;

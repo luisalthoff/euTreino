@@ -1173,7 +1173,8 @@ function renderFechamento() {
   let totalRecebido = 0;
   let totalAReceber = 0;
 
-  groups.forEach(g => {
+  groups.forEach(g => 
+  {
     const monthsInGroup = Object.keys(g.monthTotals);
     let clientPaid = 0;
     let clientUnpaid = 0;
@@ -1200,11 +1201,11 @@ function renderFechamento() {
 
   const summaryHtml = `  
     <div class="fechamento-summary">
-      <span class="summary-badge">✅</span>
+      <span class="summary-badge-pos">✅</span>
       <span class="summary-text">R$ ${totalRecebido}</span>
     </div>
     <div class="fechamento-summary">    
-      <span class="summary-badge">⬜️</span>
+      <span class="summary-badge-neg">⬜️</span>
       <span class="summary-text">R$ ${totalAReceber}</span>
     </div>
   `;
