@@ -1199,21 +1199,6 @@ function renderFechamento() {
     totalAReceber += clientUnpaid;
   });
 
-  /*
-  const summaryHtml = `
-    <div class="fechamento-summary">
-      <div>
-        <span class="summary-label">✅</span>
-        <span class="summary-val">R$ ${totalRecebido}</span>
-      </div>
-      <div>
-        <span class="summary-label">🟥</span>
-        <span class="summary-val">R$ ${totalAReceber}</span>
-      </div>
-    </div>
-  `;
-  */
-
   const summaryHtml = `  
     <div class="fechamento-summary">
       <span class="summary-badge">✅</span>
