@@ -859,7 +859,7 @@ BOTTOM NAV
 {  display: flex;
   border-top: 1px solid var(--border);
   background: #f1f1f1;
-  padding: 6px 0;
+  padding: 14px 0;
   flex-shrink: 0;
 }
 
