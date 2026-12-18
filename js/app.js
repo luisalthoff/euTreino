@@ -1,49 +1,42 @@
+
+const DEFAULT_COLORS = {cor1: getCssVar('--cor1'), cor2: getCssVar('--cor2'), cor3: getCssVar('--cor3')};
+
+const state =
+{
+  settings:
+  {
+    trainer_name: 'Bea Meinhardt Cazula',
+    trainer_subtitle: 'FITNESS & PERSONAL TRAINER',
+    default_price: 150,
+    class_duration: 60,
+    show_weekends: false,
+    fechamento_msg: 'Obrigada! ☺️🙏 Bora pra mais um mês!!',
+    birthday_msg: 'Feliz aniversário! 🎉🎂 Tudo de bom hoje e sempre!',
+    ...DEFAULT_COLORS
+  },
+  clients: [],
+  attendanceLogs: [],
+  singleClasses: [],
+  payments:[],
+  selectedDate: today,
+  viewYear: today.getFullYear(),
+  viewMonth: today.getMonth(),
+  isCalendarCollapsed: false,
+  editingClientId: null,
+  selectedColor: getCssSelectedColor(),
+  fechamentoMode: 'mes',
+  fechamentoMonth: today.getMonth(),
+  fechamentoYear: today.getFullYear(),
+  expandedFechamentoKeys: new Set(),
+  selectedCountry: COUNTRIES[0],
+  activeMsgKey: null};
+
 // ============================================================================
-// AJUSTES, THEME COLORS & NAVIGATION
+// 3. INITIALIZATION & DATA LOADING
 // ============================================================================
 
-function showView(viewId) {
-  document
-    .querySelectorAll(".view")
-    .forEach((v) => v.classList.remove("active"));
-  document.getElementById(viewId).classList.add("active");
-
-  const isModal = document
-    .getElementById(viewId)
-    .classList.contains("modal-view");
-  document.getElementById("bottom-nav").style.display = isModal
-    ? "none"
-    : "flex";
-}
-
-function setupNavigation() {
-  document.querySelectorAll(".nav-item").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document
-        .querySelectorAll(".nav-item")
-        .forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const target = btn.dataset.target;
-      showView(target);
-      if (target === "view-fechamento") {
-        requestAnimationFrame(() => {
-          syncFechamentoDefaults();
-          renderFechamento();
-        });
-      }
-    });
-  });
-}
-
-function renderAll() {
-  syncAjustesUI();
-  renderCalendar();
-  renderAgendaTimeline();
-  renderClientesList();
-  renderFechamento();
-}
-
-async function initApp() {
+async function initApp()
+{
   populatePriceSelects();
   setupNavigation();
   setupAgendaControls();
@@ -54,6 +47,1508 @@ async function initApp() {
   setupAjustesControls();
   await loadAllData();
   renderAll();
+}
+
+async function loadAllData() {
+  try {
+    const [setRes, cliRes, logRes, sinRes, payRes] = await Promise.all([
+      sb.from('trainer_settings').select('*').eq('id', 1).single(),
+      sb.from('clients').select('*').order('created_at', { ascending: true }),
+      sb.from('attendance_logs').select('*'),
+      sb.from('single_classes').select('*'),
+      sb.from('payments').select('*')
+    ]);
+
+    if (setRes.data) state.settings = { ...state.settings, ...setRes.data };
+    if (cliRes.data) state.clients = cliRes.data;
+    if (logRes.data) state.attendanceLogs = logRes.data;
+    if (sinRes.data) state.singleClasses = sinRes.data;
+    if (payRes.data) state.payments = payRes.data;
+  } catch (err) {
+    console.warn('Supabase sync note (verify URL/Keys):', err.message);
+  }
+}
+
+function renderAll() {
+  syncAjustesUI();
+  renderCalendar();
+  renderAgendaTimeline();
+  renderClientesList();
+  renderFechamento();
+}
+
+// ============================================================================
+// 4. NAVIGATION & HELPERS
+// ============================================================================
+
+function getCssVar(name)
+{
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function showView(viewId)
+{
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+
+  const isModal = document.getElementById(viewId).classList.contains('modal-view');
+  document.getElementById('bottom-nav').style.display = isModal ? 'none' : 'flex';
+}
+
+function syncFechamentoDefaults()
+{
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth();
+  const lastDay = new Date(curYear, curMonth + 1, 0);
+
+  state.fechamentoYear = curYear;
+  state.fechamentoMonth = curMonth;
+
+  document.getElementById('fechamento-start-date').value = formatDateISO(now);
+  document.getElementById('fechamento-end-date').value = formatDateISO(lastDay);
+
+  const years = Array.from({ length: 7 }, (_, i) => 2024 + i);
+  setWheelValue(document.getElementById('fechamento-month-col'), MONTH_SHORT, MONTH_SHORT[curMonth]);
+  setWheelValue(document.getElementById('fechamento-year-col'), years, curYear);
+}
+
+function setupNavigation()
+{
+  document.querySelectorAll('.nav-item').forEach(btn =>
+  {
+    btn.addEventListener('click', () =>
+    {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.target;
+      showView(target);
+      if (target === 'view-fechamento') {
+        requestAnimationFrame(() => {
+          syncFechamentoDefaults();
+          renderFechamento();
+        });
+      }
+    });
+  });
+}
+
+function formatDateISO(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatDateBR(dateStr) {
+  const [y, m, d] = dateStr.split('-');
+  return `${d}/${m}`;
+}
+
+function getContrastColor(hex)
+{
+  if (!hex || !hex.startsWith('#')) return '#111111';
+  const clean = hex.replace('#', '');
+  const fullHex = clean.length === 3
+    ? clean.split('').map(c => c + c).join('')
+    : clean;
+  const r = parseInt(fullHex.substring(0, 2), 16);
+  const g = parseInt(fullHex.substring(2, 4), 16);
+  const b = parseInt(fullHex.substring(4, 6), 16);
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  return yiq >= 175 ? '#111111' : '#ffffff';
+}
+
+
+
+function populatePriceSelects() {
+  const options = [];
+  for (let p = 50; p < 1000; p += 5) {
+    options.push(`<option value="${p}">R$ ${p}</option>`);
+  }
+  document.getElementById('info-rate').innerHTML = options.join('');
+  document.getElementById('set-default-rate').innerHTML = options.join('');
+}
+
+// ============================================================================
+// 5. AGENDA & COLLAPSIBLE CALENDAR
+// ============================================================================
+
+function updateAgendaHeader() {
+  const titleEl = document.querySelector('#view-agenda .top-bar h1');
+  const controlsEl = document.querySelector('.calendar-controls');
+
+  if (controlsEl) {
+    controlsEl.style.display = state.isCalendarCollapsed ? 'none' : 'flex';
+  }
+
+  if (titleEl) {
+    if (state.isCalendarCollapsed) {
+      const d = state.selectedDate;
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yy = String(d.getFullYear()).slice(-2);
+      titleEl.innerHTML = `Agenda <small style="font-size: 0.85rem; opacity: 0.9;">- ${dd}/${mm}/${yy}</small>`;
+    } else {
+      titleEl.textContent = 'Agenda';
+    }
+  }
+}
+
+function setupAgendaControls()
+{
+  document.getElementById('btn-toggle-calendar').addEventListener('click', () =>
+  {
+    state.isCalendarCollapsed = !state.isCalendarCollapsed;
+    document.getElementById('calendar-wrapper').classList.toggle('collapsed', state.isCalendarCollapsed);
+    const maskEl = document.getElementById('cal-toggle-mask');
+    if (maskEl)
+    {
+      maskEl.classList.toggle('icon-cal', state.isCalendarCollapsed);
+      maskEl.classList.toggle('icon-day', !state.isCalendarCollapsed);
+    }
+    updateAgendaHeader();
+  });
+
+  document.getElementById('btn-prev-month').addEventListener('click', () => {
+    state.viewMonth--;
+    if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+    renderCalendar();
+  });
+
+  document.getElementById('btn-next-month').addEventListener('click', () => {
+    state.viewMonth++;
+    if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+    renderCalendar();
+  });
+
+  document.getElementById('btn-today').addEventListener('click', () =>
+  {
+    const today = new Date();
+    state.selectedDate = today;
+    state.viewYear = today.getFullYear();
+    state.viewMonth = today.getMonth();
+    renderCalendar();
+    renderAgendaTimeline();
+    updateAgendaHeader();
+  });
+
+  //document.getElementById('btn-help').addEventListener('click', () => {
+  //  alert('Legenda de Presença:\n⚪️ Pendente\n🟢 Aula Realizada (Cobrada)\n🔵 Falta com Aviso (R$ 0 - Reposição)\n🔴 Falta sem Aviso (Cobrada)\n🟣 Aula Avulsa');
+  //});
+}
+
+function renderCalendar() {
+  const showWknd = state.settings.show_weekends;
+  const weekdaysEl = document.getElementById('calendar-weekdays');
+  const gridEl = document.getElementById('calendar-grid');
+  const cols = showWknd ? 7 : 5;
+
+  weekdaysEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  gridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+  const headers = showWknd
+    ? ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM']
+    : ['SEG', 'TER', 'QUA', 'QUI', 'SEX']
+  weekdaysEl.innerHTML = headers.map(h => `<span>${h}</span>`).join('');
+
+  const monthName = new Date(state.viewYear, state.viewMonth).toLocaleString('en-US', { month: 'long' });
+  document.getElementById('month-label').textContent = `${monthName} ${state.viewYear}`;
+
+  gridEl.innerHTML = '';
+  const firstDayOfMonth = new Date(state.viewYear, state.viewMonth, 1).getDay();
+  const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+  const todayStr = formatDateISO(new Date());
+  const selectedStr = formatDateISO(state.selectedDate);
+
+  // Leading blank slots
+  const offset = showWknd ? firstDayOfMonth : (firstDayOfMonth === 0 ? 0 : (firstDayOfMonth === 6 ? 0 : firstDayOfMonth - 1));
+  for (let i = 0; i < offset; i++) {
+    gridEl.appendChild(document.createElement('div'));
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateObj = new Date(state.viewYear, state.viewMonth, day);
+    const dow = dateObj.getDay();
+    if (!showWknd && (dow === 0 || dow === 6)) continue;
+
+    const iso = formatDateISO(dateObj);
+    const cell = document.createElement('div');
+    cell.className = 'day-cell';
+    if (iso === todayStr) cell.classList.add('today');
+    if (iso === selectedStr) cell.classList.add('selected');
+    cell.textContent = day;
+
+    cell.addEventListener('click', () => {
+      state.selectedDate = dateObj;
+      renderCalendar();
+      renderAgendaTimeline();
+      updateAgendaHeader();
+    });
+    gridEl.appendChild(cell);
+  }
+}
+
+function renderAgendaTimeline()
+{
+  const timeline = document.getElementById('agenda-timeline');
+  timeline.innerHTML = '';
+
+  const isoDate = formatDateISO(state.selectedDate);
+  const weekdayKey = DAY_KEYS[state.selectedDate.getDay()];
+  const is45Min = Number(state.settings.class_duration) === 45;
+
+  // Gather recurring clients for this weekday + single classes for this exact date
+  const sessions = [];
+
+  state.clients.forEach(client =>
+  {
+    const schedTime = client.weekly_schedule?.[weekdayKey];
+    if (schedTime)
+    {
+      const existingLog = state.attendanceLogs.find(l => l.client_id === client.id && l.session_date === isoDate);
+      sessions.push({
+        type: 'recurring',
+        clientId: client.id,
+        name: client.name,
+        color: client.card_color,
+        time: schedTime,
+        price: Number(client.hourly_rate),
+        status: existingLog ? existingLog.status : '⚪️'
+      });
+    }
+  });
+
+  state.singleClasses
+    .filter(sc => sc.session_date === isoDate)
+    .forEach(sc => {
+      const matchedClient = state.clients.find(c => c.id === sc.client_id);
+      sessions.push({
+        type: 'single',
+        singleId: sc.id,
+        name: sc.guest_name,
+        color: matchedClient ? matchedClient.card_color : '#00B2E3',
+        time: sc.session_time,
+        price: Number(sc.price),
+        status: sc.status || '🟣'
+      });
+    });
+
+  // Render hourly slots 06:00 to 23:00
+  for (let h = 6; h <= 22; h++) {
+    const hourPrefix = String(h).padStart(2, '0');
+    const hourLabel = `${hourPrefix}:00`;
+    const slotSessions = sessions.filter(s => s.time.startsWith(hourPrefix + ':'));
+    const row = document.createElement('div');
+    row.className = 'hour-row';
+    row.innerHTML = `<div class="hour-label">${hourLabel}</div><div class="hour-slot"></div>`;
+    const slotEl = row.querySelector('.hour-slot');
+
+    slotSessions.forEach((sess) =>
+    { 
+      const item = document.createElement("div");
+      item.className = "session-item";
+
+      // Vertical duration: 45 min = 36px, 60 min = 46px
+      const textColor = getContrastColor(sess.color);
+      const pillStyle = is45Min
+        ? `background:${sess.color}; color:${textColor}; height:36px; padding:4px 16px; display:flex; align-items:center;`
+        : `background:${sess.color}; color:${textColor}; min-height:46px; display:flex; align-items:center;`;
+
+      item.innerHTML = `
+        <div class="session-pill" style="${pillStyle}">
+          <span>${sess.name} ${sess.time.endsWith(":00") ? '' : `<small>(${sess.time})</small>`}</span>
+        </div>
+        <button type="button" class="status-dot-btn" title="Alterar status">${sess.status}</button>
+      `;
+
+      const dotBtn = item.querySelector(".status-dot-btn");
+      let tapTimer = null;
+      
+      dotBtn.addEventListener("click", (e) =>
+      {
+        e.stopPropagation();
+        if (sess.type === 'single')
+        {
+          if (tapTimer)
+          {
+            // Second tap within 260ms -> Double-tap!
+            clearTimeout(tapTimer);
+            tapTimer = null;
+            promptRemoveSingleClass(sess);
+          }
+          else
+          {
+            // Wait 260ms to confirm it's a single-tap before cycling color
+            tapTimer = setTimeout(() => {
+              tapTimer = null;
+              toggleSessionStatus(sess, isoDate);
+            }, 260);
+          }
+        } else {
+          toggleSessionStatus(sess, isoDate);
+        }
+      });
+
+      slotEl.appendChild(item);
+    });
+    timeline.appendChild(row);
+  }
+}
+
+async function toggleSessionStatus(sess, isoDate)
+{
+  if (sess.type === 'single')
+  {
+    const currentStatus = sess.status || '🟣';
+    const currentIdx = AVULSA_STATUS_CYCLE.indexOf(currentStatus);
+    const nextIdx = (currentIdx >= 0 ? currentIdx + 1 : 1) % AVULSA_STATUS_CYCLE.length;
+    const newStatus = AVULSA_STATUS_CYCLE[nextIdx];
+
+    const scIdx = state.singleClasses.findIndex(sc => sc.id === sess.singleId);
+    if (scIdx >= 0) state.singleClasses[scIdx].status = newStatus;
+
+    renderAgendaTimeline();
+
+    const { error } = await sb
+      .from('single_classes')
+      .update({ status: newStatus })
+      .eq('id', sess.singleId);
+
+    if (error) {
+      console.error('Erro ao atualizar status da aula avulsa:', error.message);
+    }
+    return;
+  }
+
+  const currentStatus = sess.status || '⚪️';
+  const currentIdx = STATUS_CYCLE.indexOf(currentStatus);
+  const nextIdx = (currentIdx >= 0 ? currentIdx + 1 : 1) % STATUS_CYCLE.length;
+  const newStatus = STATUS_CYCLE[nextIdx];
+  const chargedPrice = (newStatus === '🟢' || newStatus === '🔴') ? sess.price : 0;
+
+  // Optimistic local update
+  const existingIdx = state.attendanceLogs.findIndex(
+    l => l.client_id === sess.clientId && l.session_date === isoDate
+  );
+  const record = {
+    client_id: sess.clientId,
+    session_date: isoDate,
+    session_time: sess.time,
+    price: chargedPrice,
+    status: newStatus
+  };
+
+  if (existingIdx >= 0) {
+    state.attendanceLogs[existingIdx] = { ...state.attendanceLogs[existingIdx], ...record };
+  } else {
+    state.attendanceLogs.push(record);
+  }
+
+  renderAgendaTimeline();
+
+  // Persist to Supabase (safe update-or-insert even without unique constraint)
+  const { data: updated, error: updErr } = await sb
+    .from('attendance_logs')
+    .update({ status: newStatus, price: chargedPrice, session_time: sess.time })
+    .eq('client_id', sess.clientId)
+    .eq('session_date', isoDate)
+    .select();
+
+  if (updErr || !updated || updated.length === 0) {
+    const { data: inserted, error: insErr } = await sb
+      .from('attendance_logs')
+      .insert(record)
+      .select()
+      .single();
+
+    if (insErr) {
+      console.error('Erro ao salvar presença no Supabase:', insErr.message);
+    } else if (inserted) {
+      const idx = state.attendanceLogs.findIndex(
+        l => l.client_id === sess.clientId && l.session_date === isoDate
+      );
+      if (idx >= 0) state.attendanceLogs[idx] = inserted;
+    }
+  }
+}
+
+// ============================================================================
+// 6. AULA AVULSA (DEMO / MAKE-UP CLASS WITH DUAL WHEELS)
+// ============================================================================
+
+function buildWheel(colEl, items, formatter = v => v) {
+  colEl.innerHTML = items.map(v => `<div class="wheel-item" data-val="${v}">${formatter(v)}</div>`).join('');
+}
+
+function getWheelValue(colEl, items) {
+  const itemEls = colEl.querySelectorAll('.wheel-item');
+  if (!itemEls.length) return items[0];
+
+  const colRect = colEl.getBoundingClientRect();
+  const centerY = colRect.top + colRect.height / 2;
+
+  let closestIdx = 0;
+  let minDistance = Infinity;
+
+  itemEls.forEach((el, idx) => {
+    const rect = el.getBoundingClientRect();
+    const itemCenterY = rect.top + rect.height / 2;
+    const dist = Math.abs(centerY - itemCenterY);
+    if (dist < minDistance) {
+      minDistance = dist;
+      closestIdx = idx;
+    }
+  });
+
+  return items[closestIdx];
+}
+
+function setWheelValue(colEl, items, val) {
+  const itemEls = colEl.querySelectorAll('.wheel-item');
+  const idx = items.indexOf(val);
+  if (idx < 0 || !itemEls[idx]) return;
+
+  // Scroll the target item directly into the vertical center of colEl
+  const target = itemEls[idx];
+  colEl.scrollTop = target.offsetTop - (colEl.clientHeight / 2) + (target.offsetHeight / 2);
+}
+
+
+function setupAvulsaControls()
+{
+  const nameInput = document.getElementById('avulsa-name-input');
+  const clientSelect = document.getElementById('avulsa-client-select');
+  const timeCol = document.getElementById('avulsa-time-col');
+  const priceCol = document.getElementById('avulsa-price-col');
+  buildWheel(timeCol, WHEEL_TIMES);
+  buildWheel(priceCol, WHEEL_PRICES, v => `R$ ${v}`);
+
+  document.getElementById('btn-open-avulsa').addEventListener('click', () => {
+    state.selectedAvulsaClientId = null;
+    const d = state.selectedDate;
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yy = String(d.getFullYear()).slice(-2);
+    document.getElementById('avulsa-title').textContent = `Aula Avulsa - ${dd}/${mm}/${yy}`;
+
+    // Populate dropdown with existing clients
+    const sel = document.getElementById('avulsa-client-select');
+    sel.innerHTML = `<option value=""></option>` +
+      state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+    document.getElementById('avulsa-name-input').value = '';
+    showView('view-avulsa');
+    setWheelValue(timeCol, WHEEL_TIMES, '12:00');
+    setWheelValue(priceCol, WHEEL_PRICES, 150);
+  });
+
+  clientSelect.addEventListener('change', (e) => {
+    const client = state.clients.find(c => c.id === e.target.value);
+    if (client) {
+      state.selectedAvulsaClientId = client.id;
+      nameInput.value = client.name;
+      setWheelValue(priceCol, WHEEL_PRICES, 150);
+    }
+    clientSelect.value = ''; // Keeps the native select empty so it never displays duplicate text
+  });
+
+   // Typing manually unlinks any previously selected client ID
+  nameInput.addEventListener('input', () =>
+  {
+    if (state.selectedAvulsaClientId) {
+      state.selectedAvulsaClientId = null;
+      const defaultAvulsaPrice = Number(state.settings.default_price) || 150;
+      setWheelValue(priceCol, WHEEL_PRICES, defaultAvulsaPrice);
+    }
+  });
+  
+  document.getElementById('btn-cancel-avulsa').addEventListener('click', () => showView('view-agenda'));
+
+  document.getElementById('btn-save-avulsa').addEventListener('click', async () =>
+  {
+    const guestName = document.getElementById('avulsa-name-input').value.trim();
+    if (!guestName) return alert('Digite ou selecione um nome.');
+
+    const selectedClientId = state.selectedAvulsaClientId || null;
+    const chosenTime = getWheelValue(timeCol, WHEEL_TIMES);
+    const chosenPrice = getWheelValue(priceCol, WHEEL_PRICES);
+    const tempId = `temp_${crypto.randomUUID()}`;
+
+    const newRecord = {
+      client_id: selectedClientId,
+      guest_name: guestName,
+      session_date: formatDateISO(state.selectedDate),
+      session_time: chosenTime,
+      price: chosenPrice,
+      status: '🟣'
+    };
+
+    state.singleClasses.push({ id: tempId, ...newRecord });
+    showView('view-agenda');
+    renderAgendaTimeline();
+
+    const { data, error } = await sb.from('single_classes').insert(newRecord).select().single();
+    if (error) {
+      state.singleClasses = state.singleClasses.filter(sc => sc.id !== tempId);
+      renderAgendaTimeline();
+      alert('Erro ao salvar aula avulsa. Verifique sua conexão.');
+    } else if (data) {
+      const idx = state.singleClasses.findIndex(sc => sc.id === tempId);
+      if (idx >= 0) state.singleClasses[idx] = data;
+    }
+  });
+}
+
+// ============================================================================
+// 7. CLIENTES & INFO (ADD / EDIT CLIENT)
+// ============================================================================
+
+function applyPhoneMask(rawValue, mask)
+{
+  const digits = String(rawValue || '').replace(/\D/g, '');
+  if (!digits) return '';
+  let result = '';
+  let dIdx = 0;
+
+  for (let i = 0; i < mask.length && dIdx < digits.length; i++) {
+    if (mask[i] === '#') {
+      result += digits[dIdx++];
+    } else {
+      result += mask[i];
+    }
+  }
+  // Append any extra digits if user types past standard length
+  if (dIdx < digits.length) {
+    result += digits.slice(dIdx);
+  }
+  return result;
+}
+
+function setSelectedCountry(country) {
+  state.selectedCountry = country;
+  document.getElementById('info-country-code').textContent = country.code;
+  document.getElementById('info-flag-emoji').textContent = country.flag;
+
+  const phoneInput = document.getElementById('info-phone');
+  phoneInput.placeholder = country.mask.replace(/#/g, '9');
+  phoneInput.value = applyPhoneMask(phoneInput.value, country.mask);
+}
+
+function renderCountryDropdown() {
+  const dropdown = document.getElementById('country-dropdown');
+  dropdown.innerHTML = COUNTRIES.map((c, idx) => {
+    const isSelected = c.name === state.selectedCountry.name && c.code === state.selectedCountry.code;
+    return `
+      <button type="button" class="country-option" data-idx="${idx}">
+        <span class="country-check">${isSelected ? '✓' : ''}</span>
+        <span class="country-flag">${c.flag}</span>
+        <span class="country-label">${c.code} &nbsp;${c.name}</span>
+      </button>
+    `;
+  }).join('');
+
+  dropdown.querySelectorAll('.country-option').forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const chosen = COUNTRIES[Number(opt.dataset.idx)];
+      setSelectedCountry(chosen);
+      dropdown.classList.add('hidden');
+    });
+  });
+}
+
+function renderClientesList()
+{
+  const container = document.getElementById('clients-list');
+  const days = state.settings.show_weekends
+    ? ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM']
+    : ['SEG', 'TER', 'QUA', 'QUI', 'SEX'];
+
+  container.innerHTML = state.clients.map(client => {
+    const colsHtml = days.map(d => `<div> ${d} <span>${client.weekly_schedule?.[d] || ''}</span> </div>`).join('');
+    const textColor = getContrastColor(client.card_color);
+
+    return `<div class="client-swipe-container" data-id="${client.id}">
+      <button type="button" class="client-delete-action" data-id="${client.id}">Delete</button>
+      <div class="client-card-wrap" data-id="${client.id}">
+        <div class="client-card" style="background:${client.card_color}; color:${textColor};">
+          <div class="card-top-badge" style="background:${client.card_color}"></div>
+          <div class="card-main-row">
+            <h3>${client.name}</h3>
+            <div class="foto-cards" style="background:${textColor};" role="img" aria-label="Client icon">
+            </div>
+          </div>
+          <div class="card-days-row">${colsHtml}</div>
+        </div>
+        <span class="card-outer-chevron">&gt;</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  let openCard = null;
+
+  container.querySelectorAll('.client-card-wrap').forEach(card => {
+    let startX = 0;
+    let startY = 0;
+    let currentOffset = 0;
+    let isSwiping = false;
+
+    card.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      isSwiping = false;
+      card.style.transition = 'none';
+
+      // Close any other open card
+      if (openCard && openCard !== card) {
+        openCard.style.transition = 'transform 0.22s ease';
+        openCard.style.transform = 'translateX(0px)';
+        openCard.dataset.open = 'false';
+        openCard = null;
+      }
+    }, { passive: true });
+
+    card.addEventListener('touchmove', (e) => {
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+
+      // Only trigger horizontal swipe if horizontal movement dominates vertical scroll
+      if (!isSwiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        isSwiping = true;
+      }
+      if (!isSwiping) return;
+
+      const base = card.dataset.open === 'true' ? -88 : 0;
+      currentOffset = Math.max(-96, Math.min(0, base + dx));
+      card.style.transform = `translateX(${currentOffset}px)`;
+    }, { passive: true });
+
+    card.addEventListener('touchend', () => {
+      card.style.transition = 'transform 0.22s ease';
+      if (isSwiping) {
+        if (currentOffset < -44) {
+          card.style.transform = 'translateX(-88px)';
+          card.dataset.open = 'true';
+          openCard = card;
+        } else {
+          card.style.transform = 'translateX(0px)';
+          card.dataset.open = 'false';
+          if (openCard === card) openCard = null;
+        }
+      }
+    });
+
+    card.addEventListener('click', () => {
+      if (isSwiping) {
+        isSwiping = false;
+        return;
+      }
+      // If swiped open, tapping the card slides it closed first
+      if (card.dataset.open === 'true') {
+        card.style.transform = 'translateX(0px)';
+        card.dataset.open = 'false';
+        openCard = null;
+        return;
+      }
+      openInfoScreen(card.dataset.id);
+    });
+  });
+
+  container.querySelectorAll('.client-delete-action').forEach(delBtn =>
+  {
+    delBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const id = delBtn.dataset.id;
+      const previousClients = [...state.clients];
+
+      state.clients = state.clients.filter(c => c.id !== id);
+      renderAll();
+
+      const { error } = await sb.from('clients').delete().eq('id', id);
+      if (error) {
+        state.clients = previousClients;
+        renderAll();
+        alert('Erro ao excluir aluno. Verifique sua conexão.');
+      }
+    });
+  });
+}
+
+
+function openInfoScreen(clientId = null)
+{
+  state.editingClientId = clientId;
+  const client = clientId ? state.clients.find(c => c.id === clientId) : null;
+  const foto = document.getElementById('info-foto');
+  const matchedCountry = (client && client.country_code) ? (COUNTRIES.find(c => c.code === client.country_code) || COUNTRIES[0]) : COUNTRIES[0];
+
+  setSelectedCountry(matchedCountry);
+  document.getElementById('info-name').value = client ? client.name : '';
+  document.getElementById('info-phone').value = client ? applyPhoneMask(client.phone || '', matchedCountry.mask) : '';
+  document.getElementById('country-dropdown').classList.add('hidden');
+  document.getElementById('info-rate').value = client ? client.hourly_rate : state.settings.default_price;
+  state.selectedColor = client ? client.card_color : '#00B2E3';
+  setCssSelectedColor(client ? client.card_color : getCssSelectedColor());
+
+  // Sync color swatches
+  const colorInput = document.getElementById('info-color-input');
+  const colorBtn = document.getElementById('info-color-btn');
+  colorInput.value = state.selectedColor;
+  colorBtn.style.background = state.selectedColor;
+  foto.style.background = state.selectedColor;
+
+  // Render weekday toggles + time inputs
+  const days = state.settings.show_weekends
+    ? ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM']
+    : ['SEG', 'TER', 'QUA', 'QUI', 'SEX'];
+  const sched = client?.weekly_schedule || {};
+
+  const box = document.getElementById('info-weekdays-box');
+
+  box.innerHTML = days.map(day => {
+    const activeTime = sched[day] || '';
+    const displayTime = activeTime || '12:00';
+    return `
+      <div class="schedule-day-row" data-day="${day}" data-time="${displayTime}">
+        <button type="button" class="day-pill-btn ${activeTime ? 'active' : ''}">${day}</button>
+        <button type="button" class="day-time-badge ${activeTime ? '' : 'hidden'}">${displayTime}</button>
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('.schedule-day-row').forEach(row => {
+    const dayBtn = row.querySelector('.day-pill-btn');
+    const timeBadge = row.querySelector('.day-time-badge');
+
+    // Tapping SEG turns the day on (and opens the wheel) or turns it off
+    dayBtn.addEventListener('click', () => {
+      const isNowActive = dayBtn.classList.toggle('active');
+      timeBadge.classList.toggle('hidden', !isNowActive);
+      if (isNowActive) {
+        openDayTimeWheel(row);
+      }
+    });
+
+    // Tapping the time badge (e.g. 12:00) re-opens the wheel to adjust the hour
+    timeBadge.addEventListener('click', () => {
+      openDayTimeWheel(row);
+    });
+  });
+
+  showView('view-info');
+}
+
+function setupClientInfoControls()
+{
+  document.getElementById('btn-add-client').addEventListener('click', () => openInfoScreen(null));
+
+  const foto = document.getElementById('info-foto');
+  const colorInput = document.getElementById('info-color-input');
+  const colorBtn = document.getElementById('info-color-btn');
+  colorInput.addEventListener('input', (e) => {
+    state.selectedColor = e.target.value;
+    colorBtn.style.background = state.selectedColor;
+    foto.style.background = state.selectedColor;
+
+  });
+
+  const phoneInput = document.getElementById('info-phone');
+  const flagBtn = document.getElementById('info-flag-btn');
+  const countryDropdown = document.getElementById('country-dropdown');
+
+  phoneInput.addEventListener('input', () => {phoneInput.value = applyPhoneMask(phoneInput.value, state.selectedCountry.mask);});
+
+  flagBtn.addEventListener('click', (e) =>
+  {
+    e.stopPropagation();
+    renderCountryDropdown();
+    countryDropdown.classList.toggle('hidden');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.phone-row-wrap')) {countryDropdown.classList.add('hidden');}
+  });
+
+  // POP-UP TIME PICKER
+  const timeModal = document.getElementById('time-wheel-modal');
+  const sharedWheelCol = document.getElementById('shared-day-wheel-col');
+  buildWheel(sharedWheelCol, WHEEL_TIMES);
+
+  // Update the active row's time live as the wheel rolls
+  sharedWheelCol.addEventListener('scroll', () => {
+    if (!state.activeScheduleRow) return;
+    const picked = getWheelValue(sharedWheelCol, WHEEL_TIMES, 36);
+    state.activeScheduleRow.dataset.time = picked;
+
+    const badge = state.activeScheduleRow.querySelector('.day-time-badge');
+    if (badge) badge.textContent = picked;
+
+    highlightCenterWheelItem(sharedWheelCol, picked);
+  });
+
+  // Tapping outside closes the modal and resets the badge color back to var(--text)
+  timeModal.addEventListener('click', (e) => {
+    if (e.target === timeModal) {
+      if (state.activeScheduleRow) {
+        const badge = state.activeScheduleRow.querySelector('.day-time-badge');
+        if (badge) badge.classList.remove('editing');
+      }
+      timeModal.classList.add('hidden');
+      state.activeScheduleRow = null;
+    }
+  });
+
+  // Auto-save when '<' is tapped if name is present; discard all changes if name is empty
+  document.getElementById('btn-back-info').addEventListener('click', async () => {
+    const name = document.getElementById('info-name').value.trim();
+
+    if (!name) {
+      // Clear inputs and return without saving or modifying existing client
+      document.getElementById('info-name').value = '';
+      document.getElementById('info-phone').value = '';
+      state.editingClientId = null;
+      showView('view-clientes');
+      return;
+    }
+
+    const weekly_schedule = {};
+    document.querySelectorAll('.schedule-day-row').forEach(row => {
+      const btn = row.querySelector('.day-pill-btn');
+      if (btn.classList.contains('active')) {
+        weekly_schedule[row.dataset.day] = row.dataset.time || '12:00';
+      }
+    });
+
+    const payload = {
+      name,
+      country_code: state.selectedCountry.code,
+      phone: document.getElementById('info-phone').value.trim(),
+      hourly_rate: Number(document.getElementById('info-rate').value),
+      card_color: state.selectedColor,
+      weekly_schedule
+    };
+
+    // === NEW OPTIMISTIC SAVE CODE STARTS HERE ===
+    const editingId = state.editingClientId;
+    const previousClients = structuredClone(state.clients);
+    const tempId = `temp_${crypto.randomUUID()}`;
+
+    // 1. Update local state & navigate back immediately (0ms lag)
+    if (editingId) {
+      const idx = state.clients.findIndex(c => c.id === editingId);
+      if (idx >= 0) state.clients[idx] = { ...state.clients[idx], ...payload };
+    } else {
+      state.clients.push({ id: tempId, ...payload });
+    }
+
+    state.editingClientId = null;
+    showView('view-clientes');
+    renderAll();
+
+    // 2. Sync with Supabase in the background (and rollback on error)
+    if (editingId) {
+      const { error } = await sb.from('clients').update(payload).eq('id', editingId);
+      if (error) {
+        state.clients = previousClients;
+        renderAll();
+        alert('Erro ao atualizar aluno. Verifique sua conexão.');
+      }
+    } else {
+      const { data, error } = await sb.from('clients').insert(payload).select().single();
+      if (error) {
+        state.clients = previousClients;
+        renderAll();
+        alert('Erro ao salvar novo aluno. Verifique sua conexão.');
+      } else if (data) {
+        const idx = state.clients.findIndex(c => c.id === tempId);
+        if (idx >= 0) state.clients[idx] = data;
+        renderAll();
+      }
+    }
+  });
+}
+
+function openDayTimeWheel(row)
+{
+  // Remove highlight from any previously active badge first
+  document.querySelectorAll('.day-time-badge.editing').forEach(b => b.classList.remove('editing'));
+
+  state.activeScheduleRow = row;
+  const dayName = row.dataset.day;
+  const currentTime = row.dataset.time || '12:00';
+
+  const badge = row.querySelector('.day-time-badge');
+  if (badge) badge.classList.add('editing');
+
+  const timeModal = document.getElementById('time-wheel-modal');
+  const sharedWheelCol = document.getElementById('shared-day-wheel-col');
+
+  timeModal.classList.remove('hidden');
+  requestAnimationFrame(() => {
+    setWheelValue(sharedWheelCol, WHEEL_TIMES, currentTime, 36);
+    highlightCenterWheelItem(sharedWheelCol, currentTime);
+  });
+}
+
+function highlightCenterWheelItem(colEl, activeVal)
+{
+  colEl.querySelectorAll('.wheel-item').forEach(item => {
+    item.classList.toggle('active-slot', item.dataset.val === activeVal);
+  });
+}
+
+
+// ============================================================================
+// 8. FECHAMENTO & WHATSAPP RECEIPT IMAGE GENERATOR
+// ============================================================================
+
+function setupFechamentoControls()
+{
+  const monthCol = document.getElementById('fechamento-month-col');
+  const yearCol = document.getElementById('fechamento-year-col');
+  const years = Array.from({ length: 7 }, (_, i) => 2024 + i);
+
+  buildWheel(monthCol, MONTH_SHORT);
+  buildWheel(yearCol, years);
+
+  let monthSettleTimer = null;
+  function syncFechamentoMonthWheel() {
+    const val = getWheelValue(monthCol, MONTH_SHORT);
+    const idx = MONTH_SHORT.indexOf(val);
+    if (idx >= 0 && idx !== state.fechamentoMonth) {
+      state.fechamentoMonth = idx;
+      renderFechamento();
+    }
+  }
+
+  monthCol.addEventListener('scroll', () => {
+    syncFechamentoMonthWheel();
+    clearTimeout(monthSettleTimer);
+    monthSettleTimer = setTimeout(syncFechamentoMonthWheel, 90);
+  });
+  
+  monthCol.addEventListener('scrollend', syncFechamentoMonthWheel);
+
+  yearCol.addEventListener('scroll', () =>
+  {
+    state.fechamentoYear = getWheelValue(yearCol, years);
+    renderFechamento();
+  });
+
+  document.querySelectorAll('.seg-btn').forEach(btn =>
+  {
+    btn.addEventListener('click', () =>
+    {
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.fechamentoMode = btn.dataset.mode;
+      document.querySelectorAll('.filter-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`filter-${state.fechamentoMode}`).classList.add('active');
+
+      syncFechamentoDefaults();
+      requestAnimationFrame(() =>
+      {
+        setWheelValue(monthCol, MONTH_SHORT, MONTH_SHORT[state.fechamentoMonth]);
+        setWheelValue(yearCol, years, state.fechamentoYear);
+        renderFechamento();
+      });
+    });
+  });
+
+  document.getElementById('fechamento-start-date').addEventListener('change', renderFechamento);
+  document.getElementById('fechamento-end-date').addEventListener('change', renderFechamento);
+}
+
+function matchesFilterDate(dateStr)
+{
+  const [y, m] = dateStr.split('-').map(Number);
+  if (state.fechamentoMode === 'mes') {
+    return y === state.fechamentoYear && (m - 1) === state.fechamentoMonth;
+  }
+  if (state.fechamentoMode === 'ano') {
+    return y === state.fechamentoYear;
+  }
+  const start = document.getElementById('fechamento-start-date').value;
+  const end = document.getElementById('fechamento-end-date').value;
+  if (start && dateStr < start) return false;
+  if (end && dateStr > end) return false;
+  return true;
+}
+
+async function toggleClientMonthPayments(clientKey, monthItemsMap, markPaid) {
+  const entries = Object.entries(monthItemsMap);
+  const nowISO = markPaid ? new Date().toISOString() : null;
+  const previousPayments = structuredClone(state.payments); // Snapshot for rollback
+  const recordsToUpsert = [];
+
+  for (const [periodKey, amount] of entries) {
+    const existingIdx = state.payments.findIndex(
+      p => p.client_key === clientKey && p.period_key === periodKey
+    );
+    const record = {
+      client_key: clientKey,
+      period_key: periodKey,
+      amount,
+      paid: markPaid,
+      paid_at: nowISO
+    };
+
+    if (existingIdx >= 0) {
+      state.payments[existingIdx] = { ...state.payments[existingIdx], ...record };
+    } else {
+      state.payments.push(record);
+    }
+    recordsToUpsert.push(record);
+  }
+
+  renderFechamento(); // Instant UI update
+
+  const { error } = await sb
+    .from('payments')
+    .upsert(recordsToUpsert, { onConflict: 'client_key,period_key' });
+
+  if (error) {
+    console.error('Erro ao salvar pagamento no Supabase:', error.message);
+    state.payments = previousPayments; // Rollback on failure
+    renderFechamento();
+    alert('Não foi possível salvar o pagamento. Verifique sua conexão.');
+  }
+}
+
+function renderFechamento() {
+  const listEl = document.getElementById('fechamento-list');
+  const grouped = {};
+
+  // 1. Collect recurring logs (exclude '⚪️')
+  state.attendanceLogs
+    .filter(l => l.status !== '⚪️' && matchesFilterDate(l.session_date))
+    .forEach(l => {
+      const client = state.clients.find(c => c.id === l.client_id);
+      if (!client) return;
+      const key = String(client.id);
+      if (!grouped[key]) {
+        grouped[key] = { key, name: client.name, countryCode: client.country_code || '+55', phone: client.phone, color: client.card_color, total: 0, items: [], monthTotals: {} };
+      }
+      const amt = (l.status === '🟢' || l.status === '🔴') ? Number(l.price) : 0;
+      const ym = l.session_date.slice(0, 7); // 'YYYY-MM'
+      grouped[key].total += amt;
+      grouped[key].monthTotals[ym] = (grouped[key].monthTotals[ym] || 0) + amt;
+      grouped[key].items.push({ date: l.session_date, status: l.status, amount: amt });
+    });
+
+  // 2. Collect single / avulsa classes
+  state.singleClasses
+    .filter(sc => matchesFilterDate(sc.session_date))
+    .forEach(sc => {
+      const key = sc.client_id ? String(sc.client_id) : `guest_${sc.guest_name}`;
+      const client = state.clients.find(c => c.id === sc.client_id);
+      if (!grouped[key]) {
+        grouped[key] = {
+          key,
+          name: client ? client.name : sc.guest_name,
+          countryCode: client?.country_code || '+55',
+          phone: client?.phone || '',
+          color: client ? client.card_color : '#00B2E3',
+          total: 0,
+          items: [],
+          monthTotals: {}
+        };
+      }
+      const scStatus = sc.status || '🟣';
+      const amt = scStatus === '🔵' ? 0 : Number(sc.price);
+      const ym = sc.session_date.slice(0, 7); // 'YYYY-MM'
+      grouped[key].total += amt;
+      grouped[key].monthTotals[ym] = (grouped[key].monthTotals[ym] || 0) + amt;
+      grouped[key].items.push({ date: sc.session_date, status: scStatus, amount: amt });
+    });
+
+  const groups = Object.values(grouped);
+  if (!groups.length) {
+    listEl.innerHTML = `<p style="text-align:center;color:#888;margin-top:24px;">Nenhuma aula registrada neste período.</p>`;
+    return;
+  }
+
+  let totalRecebido = 0;
+  let totalAReceber = 0;
+
+  groups.forEach(g => {
+    const monthsInGroup = Object.keys(g.monthTotals);
+    let clientPaid = 0;
+    let clientUnpaid = 0;
+
+    monthsInGroup.forEach(ym => {
+      const payRec = state.payments.find(p => p.client_key === g.key && p.period_key === ym);
+      const isMonthPaid = payRec ? Boolean(payRec.paid) : false;
+      if (isMonthPaid) {
+        clientPaid += g.monthTotals[ym];
+      } else {
+        clientUnpaid += g.monthTotals[ym];
+      }
+    });
+
+    // Paid only if every active month in the filtered view is marked paid
+    g.isPaid = monthsInGroup.length > 0 && monthsInGroup.every(ym => {
+      const payRec = state.payments.find(p => p.client_key === g.key && p.period_key === ym);
+      return payRec ? Boolean(payRec.paid) : false;
+    });
+
+    totalRecebido += clientPaid;
+    totalAReceber += clientUnpaid;
+  });
+
+  const summaryHtml = `
+    <div class="fechamento-summary">
+      <div class="summary-card received">
+        <span class="summary-label">RECEBIDO</span>
+        <span class="summary-val">R$ ${totalRecebido}</span>
+      </div>
+      <div class="summary-card pending">
+        <span class="summary-label">A RECEBER</span>
+        <span class="summary-val">R$ ${totalAReceber}</span>
+      </div>
+    </div>
+  `;
+
+  const groupsHtml = groups.map((g, idx) => {
+    g.items.sort((a, b) => a.date.localeCompare(b.date));
+    const linesHtml = g.items.map(it => `
+      <div class="fechamento-line">
+        <div class="line-left">
+          <span class="mini-dot dot-${it.status}"></span>
+          <span>${formatDateBR(it.date)}</span>
+        </div>
+        <span>${it.amount > 0 ? `R$ ${it.amount}` : '0'}</span>
+      </div>`).join('');
+
+    // Find the most recent paid_at date across ALL recorded payments for this client
+    let paidAtLabel = '';
+    const clientPaidDates = state.payments
+      .filter(p => p.client_key === g.key && p.paid && p.paid_at)
+      .map(p => p.paid_at)
+      .sort((a, b) => new Date(a) - new Date(b));
+
+    const latestPaidAt = clientPaidDates[clientPaidDates.length - 1];
+    if (latestPaidAt)
+    {
+      const dt = new Date(latestPaidAt);
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const yy = String(dt.getFullYear()).slice(-2);
+      paidAtLabel = `último pgto: ${dd}/${mm}/${yy}`; // Or keep `pago em ${dd}/${mm}/${yy}`
+    }
+
+    const badgeClass = g.isPaid ? 'pay-badge paid' : 'pay-badge unpaid';
+    const badgeLabel = g.isPaid ? '✅' : '🅾️';
+    const textColor = getContrastColor(g.color);
+    const isExpanded = state.expandedFechamentoKeys.has(g.key);
+
+    return `<div class="fechamento-row">
+      <div class="fechamento-group ${g.isPaid ? 'is-paid' : ''} ${isExpanded ? 'is-open' : ''}">
+        <div class="fechamento-bar" style="background:${g.color}; color:${textColor};" data-idx="${idx}">
+          <span class="bar-main-text">R$ ${g.total} &nbsp;&nbsp; ${g.name}</span>
+          <div class="bar-right-actions">
+            <span class="bar-chevron">&gt;</span>
+          </div>
+        </div>
+        <div class="fechamento-details ${isExpanded ? 'open' : ''}" id="f-det-${idx}">
+          <div class="details-top-row">
+            <button type="button" class="share-whatsapp-btn" data-idx="${idx}" title="Enviar resumo no WhatsApp">📤</button>
+            ${paidAtLabel ? `<span class="paid-date-label">${paidAtLabel}</span>` : ''}
+          </div>
+          ${linesHtml}
+        </div>
+      </div>
+      <button type="button" class="${badgeClass}" data-idx="${idx}" title="Marcar como pago/pendente">${badgeLabel}</button>
+    </div>`;
+  }).join('');
+
+  listEl.innerHTML = summaryHtml + groupsHtml;
+
+  listEl.querySelectorAll('.pay-badge').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const grp = groups[Number(btn.dataset.idx)];
+      toggleClientMonthPayments(grp.key, grp.monthTotals, !grp.isPaid);
+    });
+  });
+
+  listEl.querySelectorAll('.fechamento-bar').forEach(bar => {
+    bar.addEventListener('click', (e) => {
+      if (e.target.closest('.pay-badge')) return;
+      const idx = Number(bar.dataset.idx);
+      const grp = groups[idx];
+      const groupEl = bar.closest('.fechamento-group');
+      const det = document.getElementById(`f-det-${idx}`);
+
+      if (det && groupEl) {
+        const willOpen = !det.classList.contains('open');
+        det.classList.toggle('open', willOpen);
+        groupEl.classList.toggle('is-open', willOpen);
+        if (willOpen) {
+          state.expandedFechamentoKeys.add(grp.key);
+        } else {
+          state.expandedFechamentoKeys.delete(grp.key);
+        }
+      }
+    });
+  });
+
+  listEl.querySelectorAll('.share-whatsapp-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      shareReceiptViaWhatsApp(groups[Number(btn.dataset.idx)]);
+    });
+  });
+
+}
+
+async function shareReceiptViaWhatsApp(group)
+{
+  const canvas = document.getElementById('receipt-canvas');
+  const ctx = canvas.getContext('2d');
+  const h = Math.max(760, 560 + group.items.length * 52);
+  canvas.height = h;
+
+  // White background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 720, h);
+
+  // Top Trainer Header Banner (Matching Screenshot)
+  ctx.fillStyle = '#7c6265';
+  ctx.fillRect(0, 0, 720, 175);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 38px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(state.settings.trainer_name, 360, 88);
+  ctx.font = '18px sans-serif';
+  ctx.fillStyle = '#f0e6e7';
+  ctx.fillText(state.settings.trainer_subtitle, 360, 125);
+
+  // Period text
+  const firstDate = group.items[0] ? formatDateBR(group.items[0].date) : '';
+  const lastDate = group.items[group.items.length - 1] ? formatDateBR(group.items[group.items.length - 1].date) : '';
+  ctx.fillStyle = '#222222';
+  ctx.font = '28px sans-serif';
+  ctx.fillText(`Olá ${group.name}, segue resumo das`, 360, 245);
+  ctx.fillText(`aulas entre ${firstDate} e ${lastDate}.`, 360, 282);
+
+  // Total Badge
+  ctx.fillStyle = '#7c6265';
+  ctx.fillRect(145, 315, 430, 64);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 30px sans-serif';
+  ctx.fillText(`Valor total: R$ ${group.total}`, 360, 357);
+
+  // Custom Closing Message from Ajustes
+  ctx.fillStyle = '#222222';
+  ctx.font = '25px sans-serif';
+  const msgLines = state.settings.fechamento_msg.split('\n');
+  msgLines.forEach((line, i) => ctx.fillText(line, 360, 430 + i * 34));
+
+  // Itemized Rows
+  group.items.forEach((it, idx) => {
+    const y = 530 + idx * 50;
+    ctx.font = '26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(it.status, 115, y);
+    ctx.fillStyle = '#222222';
+    ctx.textAlign = 'left';
+    ctx.fillText(formatDateBR(it.date), 165, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(it.amount > 0 ? `R$ ${it.amount}` : '0', 610, y);
+  });
+
+  // Share PNG via Web Share API (opens WhatsApp directly on mobile)
+  canvas.toBlob(async (blob) =>
+  {
+    const file = new File([blob], `fechamento-${group.name}.png`, { type: 'image/png' });
+    const textSummary = `Olá ${group.name}, segue o fechamento: Valor total R$ ${group.total}. ${state.settings.fechamento_msg}`;
+    if (navigator.canShare && navigator.canShare({ files: [ file ] }))
+    {
+      await navigator.share({ files: [file], text: textSummary });
+    }
+    else
+    {
+      const cleanCode = (group.countryCode || '+55').replace(/\D/g, '');
+      const cleanPhone = (group.phone || '').replace(/\D/g, '');
+      const fullNumber = cleanPhone ? `${cleanCode}${cleanPhone}` : '';
+      const waUrl = 'https://wa.me' + fullNumber + '?text=' + encodeURIComponent(textSummary);
+      window.open(waUrl, '_blank');
+    }
+  }, 'image/png');
+}
+
+// ============================================================================
+// 9. COLORS
+// ============================================================================
+function getCssSelectedColor() {
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue('--selected-color')
+    .trim();
+}
+
+function setCssSelectedColor(color) {
+  document.documentElement.style.setProperty('--selected-color', color);
+  state.selectedColor = color;
+}
+
+function applyThemeColors()
+{
+  const root = document.documentElement.style;
+  const cor1 = state.settings.cor1 || DEFAULT_COLORS.cor1;
+  const cor2 = state.settings.cor2 || DEFAULT_COLORS.cor2;
+  const cor3 = state.settings.cor3 || DEFAULT_COLORS.cor3;
+
+  root.setProperty('--cor1', cor1);
+  root.setProperty('--cor1-text', getContrastColor(cor1));
+  root.setProperty('--cor2', cor2);
+  root.setProperty('--cor2-text', getContrastColor(cor2));
+  root.setProperty('--cor3', cor3);
+
+  const metaTheme = document.getElementById('meta-theme-color');
+  if (metaTheme) metaTheme.setAttribute('content', cor1);
+
+  const c1 = document.getElementById('set-cor1');
+  const c2 = document.getElementById('set-cor2');
+  const c3 = document.getElementById('set-cor3');
+  if (c1) c1.value = cor1;
+  if (c2) c2.value = cor2;
+  if (c3) c3.value = cor3;
+}
+
+
+// ============================================================================
+// 10. AJUSTES (SETTINGS)
+// ============================================================================
+function syncAjustesUI()
+{
+  document.getElementById('set-default-rate').value = state.settings.default_price;
+  document.getElementById('set-duration-btn').textContent = state.settings.class_duration;
+  document.getElementById('set-weekends').checked = state.settings.show_weekends;
+  document.getElementById('set-trainer-name').value = state.settings.trainer_name;
+  applyThemeColors();
+}
+
+async function saveSettings(partial)
+{
+  state.settings = { ...state.settings, ...partial };
+  await sb.from('trainer_settings').upsert({ id: 1, ...state.settings });
+}
+
+function promptRemoveSingleClass(sess) {
+  state.pendingDeleteSingleId = sess.singleId;
+  document.getElementById('avulsa-delete-modal').classList.remove('hidden');
+}
+
+function setupAvulsaDeleteModal() {
+  const modal = document.getElementById('avulsa-delete-modal');
+
+  document.getElementById('btn-cancel-del-avulsa').addEventListener('click', () => {
+    state.pendingDeleteSingleId = null;
+    modal.classList.add('hidden');
+  });
+
+  document.getElementById('btn-confirm-del-avulsa').addEventListener('click', async () => {
+    const id = state.pendingDeleteSingleId;
+    state.pendingDeleteSingleId = null;
+    modal.classList.add('hidden');
+    if (!id) return;
+
+    const previousSingles = [...state.singleClasses];
+    state.singleClasses = state.singleClasses.filter(sc => sc.id !== id);
+    renderAgendaTimeline();
+    renderFechamento();
+
+    const { error } = await sb.from('single_classes').delete().eq('id', id);
+    if (error) {
+      state.singleClasses = previousSingles;
+      renderAgendaTimeline();
+      renderFechamento();
+      alert('Erro ao remover aula avulsa. Verifique sua conexão.');
+    }
+  });
+}
+
+function setupAjustesControls()
+{
+  [ 'cor1', 'cor2', 'cor3' ].forEach(key =>
+  {
+    const input = document.getElementById(`set-${key}`);
+    if (!input) return;
+    input.addEventListener('input', (e) =>
+    {
+      const val = e.target.value;
+      document.documentElement.style.setProperty(`--${key}`, val);
+      if (key === 'cor1')
+      {
+        document.documentElement.style.setProperty('--cor1-text', getContrastColor(val));
+        const metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) metaTheme.setAttribute('content', val);
+      }
+      else if (key === 'cor2')
+      {
+        document.documentElement.style.setProperty('--cor2-text', getContrastColor(val));
+      }
+    });
+    input.addEventListener('change', (e) => {saveSettings({ [key]: e.target.value });});
+  });
+
+  document.getElementById('set-duration-btn').addEventListener('click', (e) => {
+    const next = Number(state.settings.class_duration) === 60 ? 45 : 60;
+    e.target.textContent = next;
+    saveSettings({ class_duration: next });
+    renderAgendaTimeline();
+  });
+
+  document.getElementById('set-weekends').addEventListener('change', (e) => {
+    saveSettings({ show_weekends: e.target.checked });
+    renderCalendar();
+    renderClientesList();
+  });
+
+  document.getElementById('set-trainer-name').addEventListener('change', (e) => {
+    saveSettings({ trainer_name: e.target.value.trim() });
+  });
+
+  // Message Editors
+  const modal = document.getElementById('msg-modal');
+  const textarea = document.getElementById('msg-modal-textarea');
+
+  document.getElementById('btn-edit-msg-fechamento').addEventListener('click', () => {
+    state.activeMsgKey = 'fechamento_msg';
+    document.getElementById('msg-modal-title').textContent = 'Texto Fechamento';
+    textarea.value = state.settings.fechamento_msg;
+    modal.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-edit-msg-aniversario').addEventListener('click', () => {
+    state.activeMsgKey = 'birthday_msg';
+    document.getElementById('msg-modal-title').textContent = 'Texto Aniversários';
+    textarea.value = state.settings.birthday_msg;
+    modal.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-close-msg-modal').addEventListener('click', () => modal.classList.add('hidden'));
+
+  document.getElementById('btn-save-msg-modal').addEventListener('click', () => {
+    if (state.activeMsgKey) saveSettings({ [state.activeMsgKey]: textarea.value });
+    modal.classList.add('hidden');
+  });
+
+  const resetColorsBtn = document.getElementById('btn-reset-colors');
+  if (resetColorsBtn) {
+    resetColorsBtn.addEventListener('click', async () => {
+      const root = document.documentElement.style;
+      ['--cor1', '--cor1-text', '--cor2', '--cor2-text', '--cor3'].forEach(prop => {
+        root.removeProperty(prop);
+      });
+
+    state.settings = { ...state.settings, ...DEFAULT_COLORS };
+    applyThemeColors();
+    await saveSettings(DEFAULT_COLORS);
+  });
+}
 }
 
 // Start App

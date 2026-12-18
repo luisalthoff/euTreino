@@ -3,5 +3,6 @@
     "editor.selectionHighlight": false,
     "editor.columnSelection": false,
     "editor.emptySelectionClipboard": false,
-    "editor.cursorSurroundingLines": 1
+    "editor.cursorSurroundingLines": 1,
+    "liveServer.settings.port": 5501
 }
