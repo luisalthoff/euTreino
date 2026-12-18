@@ -32,6 +32,14 @@ html, body
 
 html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
+main 
+{
+    display: grid;
+    place-content: center;
+    gap: 1rem;
+    padding: 1rem;
+}
+
 .app-shell {
   position: fixed;
   inset: 0;

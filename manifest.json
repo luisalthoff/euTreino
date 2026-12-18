@@ -1,11 +1,9 @@
 {
   "name": "euTreino",
   "short_name": "euTreino",
-  "description": "Controle Mensal de Alunos",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#ff7a00",
   "theme_color": "#ff7a00",
   "icons": [

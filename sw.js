@@ -1,4 +1,3 @@
-const CACHE_PREFIX = 'euTreino-';
 const CACHE_NAME = 'euTreino-v2.2';
 const ASSETS = [
   "./",

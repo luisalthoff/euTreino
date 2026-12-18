@@ -1406,8 +1406,8 @@ function applyThemeColors()
   root.setProperty('--cor2-text', getContrastColor(cor2));
   root.setProperty('--cor3', cor3);
 
-  const metaTheme = document.getElementById('meta-theme-color');
-  if (metaTheme) metaTheme.setAttribute('content', cor1);
+  //const metaTheme = document.getElementById('meta-theme-color');
+  //if (metaTheme) metaTheme.setAttribute('content', cor1);
 
   const c1 = document.getElementById('set-cor1');
   const c2 = document.getElementById('set-cor2');
@@ -1483,8 +1483,8 @@ function setupAjustesControls()
       if (key === 'cor1')
       {
         document.documentElement.style.setProperty('--cor1-text', getContrastColor(val));
-        const metaTheme = document.getElementById('meta-theme-color');
-        if (metaTheme) metaTheme.setAttribute('content', val);
+        //const metaTheme = document.getElementById('meta-theme-color');
+        //if (metaTheme) metaTheme.setAttribute('content', val);
       }
       else if (key === 'cor2')
       {
