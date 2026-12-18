@@ -1431,7 +1431,7 @@ function syncAjustesUI()
   document.getElementById('set-duration-btn').textContent = state.settings.class_duration;
   document.getElementById('set-weekends').checked = state.settings.show_weekends;
   document.getElementById('set-trainer-name').value = state.settings.trainer_name;
-  applyThemeColors();
+  //applyThemeColors();
 }
 
 async function saveSettings(partial)
