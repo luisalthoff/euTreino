@@ -23,6 +23,28 @@
   font-weight: 400;
 }
 
+@layer components {
+  header {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--header-bg);
+    color: #f8fafc;
+    padding-block-start: calc(1rem + env(safe-area-inset-top));
+    padding-block-end: 1rem;
+    padding-inline: 1rem;
+    /* Avoid backdrop-filter here; it disables Safari 26 edge tinting */
+  }
+
+  main {
+    padding-block-start: calc(4.5rem + env(safe-area-inset-top));
+  }
+}
+
 html, body 
 {
   height: 100%;
@@ -66,12 +88,15 @@ main
 .top-bar 
 {
   background-color: var(--cor1);
+  inset-block-start: 0;
+  width: 100%;
+  padding-block-start: calc(1rem + env(safe-area-inset-top)); 
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 54px;
   flex-shrink: 0;
-  position: relative;
+  position: fixed;
   padding: 10px;
   z-index: 10;
 }
