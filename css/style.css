@@ -953,6 +953,7 @@ BOTTOM NAV
 .summary-text {
   font-size: 1.1rem;
   margin-left: 10px;
+  opacity: 0.5
 }
 
 .summary-badge{

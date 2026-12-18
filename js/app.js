@@ -1204,7 +1204,7 @@ function renderFechamento() {
       <span class="summary-text">R$ ${totalRecebido}</span>
     </div>
     <div class="fechamento-summary">    
-      <span class="summary-badge">🟥</span>
+      <span class="summary-badge">⬜️</span>
       <span class="summary-text">R$ ${totalAReceber}</span>
     </div>
   `;
