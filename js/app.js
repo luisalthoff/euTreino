@@ -1431,7 +1431,10 @@ function syncAjustesUI()
   document.getElementById('set-duration-btn').textContent = state.settings.class_duration;
   document.getElementById('set-weekends').checked = state.settings.show_weekends;
   document.getElementById('set-trainer-name').value = state.settings.trainer_name;
-  //applyThemeColors();
+  //document.getElementById('set-cor1').value = state.settings.cor1;
+  //document.getElementById('set-cor2').value = state.settings.cor2;
+  //document.getElementById('set-cor3').value = state.settings.cor3;
+  syncColorsToCSS();
 }
 
 async function saveSettings(partial)
@@ -1550,6 +1553,15 @@ function setupAjustesControls()
   });
 }
 }
+
+function syncColorsToCSS() 
+{
+  for (const cor of CORES) {
+    document.documentElement.style.setProperty(`--${cor}`, state.settings[cor]);
+    document.getElementById(`set-${cor}`).value = state.settings[cor];
+  }
+}
+
 
 // Start App
 initApp();
