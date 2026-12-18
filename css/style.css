@@ -25,7 +25,7 @@ html, body
   height: 100%;
   margin: 0;
   padding: 0;
-  /*background: var(--cor1);*/
+  background: var(--cor3);
   overflow: hidden;
   scrollbar-width: none;
 }
@@ -117,6 +117,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
 .top-bar h1 {
   font-size: 1.3rem;
+  padding: 20px;
   
 }
 
