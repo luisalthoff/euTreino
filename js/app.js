@@ -1,10 +1,13 @@
-
-const DEFAULT_COLORS = {cor1: getCssVar('--cor1'), cor2: getCssVar('--cor2'), cor3: getCssVar('--cor3')};
+const  root = document.documentElement;
+const CORES = ['cor1', 'cor2', 'cor3'];
 
 const state =
 {
   settings:
   {
+    cor1: "#ff7a01",
+    cor2: "#be38f3",
+    cor3: "#4e4e4e",    
     trainer_name: 'Bea Meinhardt Cazula',
     trainer_subtitle: 'FITNESS & PERSONAL TRAINER',
     default_price: 150,
@@ -12,7 +15,6 @@ const state =
     show_weekends: false,
     fechamento_msg: 'Obrigada! ☺️🙏 Bora pra mais um mês!!',
     birthday_msg: 'Feliz aniversário! 🎉🎂 Tudo de bom hoje e sempre!',
-    ...DEFAULT_COLORS
   },
   clients: [],
   attendanceLogs: [],
@@ -23,7 +25,7 @@ const state =
   viewMonth: today.getMonth(),
   isCalendarCollapsed: false,
   editingClientId: null,
-  selectedColor: getCssSelectedColor(),
+  selectedColor: getCardColor(),
   fechamentoMode: 'mes',
   fechamentoMonth: today.getMonth(),
   fechamentoYear: today.getFullYear(),
@@ -789,7 +791,7 @@ function openInfoScreen(clientId = null)
   document.getElementById('country-dropdown').classList.add('hidden');
   document.getElementById('info-rate').value = client ? client.hourly_rate : state.settings.default_price;
   state.selectedColor = client ? client.card_color : '#00B2E3';
-  setCssSelectedColor(client ? client.card_color : getCssSelectedColor());
+  setCardColor(client ? client.card_color : getCardColor());
 
   // Sync color swatches
   const colorInput = document.getElementById('info-color-input');
@@ -1382,17 +1384,18 @@ async function shareReceiptViaWhatsApp(group)
 // ============================================================================
 // 9. COLORS
 // ============================================================================
-function getCssSelectedColor() {
+function getCardColor() {
   return getComputedStyle(document.documentElement)
     .getPropertyValue('--selected-color')
     .trim();
 }
 
-function setCssSelectedColor(color) {
+function setCardColor(color) {
   document.documentElement.style.setProperty('--selected-color', color);
   state.selectedColor = color;
 }
 
+/*
 function applyThemeColors()
 {
   const root = document.documentElement.style;
@@ -1416,6 +1419,7 @@ function applyThemeColors()
   if (c2) c2.value = cor2;
   if (c3) c3.value = cor3;
 }
+*/
 
 
 // ============================================================================
@@ -1472,27 +1476,24 @@ function setupAvulsaDeleteModal() {
 
 function setupAjustesControls()
 {
-  [ 'cor1', 'cor2', 'cor3' ].forEach(key =>
+  for (const cor of CORES) 
   {
-    const input = document.getElementById(`set-${key}`);
-    if (!input) return;
-    input.addEventListener('input', (e) =>
+    const input = document.getElementById(`set-${cor}`);
+    if (!input) return; 
+    
+    input.addEventListener("input", () => 
     {
-      const val = e.target.value;
-      document.documentElement.style.setProperty(`--${key}`, val);
-      if (key === 'cor1')
-      {
-        document.documentElement.style.setProperty('--cor1-text', getContrastColor(val));
-        //const metaTheme = document.getElementById('meta-theme-color');
-        //if (metaTheme) metaTheme.setAttribute('content', val);
-      }
-      else if (key === 'cor2')
-      {
-        document.documentElement.style.setProperty('--cor2-text', getContrastColor(val));
-      }
+      state.settings[cor] = input.value;
+      document.documentElement.style.setProperty(`--${cor}`, input.value);
+      document.documentElement.style.setProperty(`--${cor}`, state.settings[cor]);
+
     });
-    input.addEventListener('change', (e) => {saveSettings({ [key]: e.target.value });});
-  });
+
+    input.addEventListener("change", (e) => 
+    {
+      saveSettings({ [cor]: e.target.value });
+    });
+  }
 
   document.getElementById('set-duration-btn').addEventListener('click', (e) => {
     const next = Number(state.settings.class_duration) === 60 ? 45 : 60;
@@ -1540,13 +1541,12 @@ function setupAjustesControls()
   if (resetColorsBtn) {
     resetColorsBtn.addEventListener('click', async () => {
       const root = document.documentElement.style;
-      ['--cor1', '--cor1-text', '--cor2', '--cor2-text', '--cor3'].forEach(prop => {
+      ['--cor1', '--cor2', '--cor3'].forEach(prop => {
         root.removeProperty(prop);
       });
 
-    state.settings = { ...state.settings, ...DEFAULT_COLORS };
-    applyThemeColors();
-    await saveSettings(DEFAULT_COLORS);
+    state.settings = { ...state.settings, cor1: "#ff7a01", cor2: "#be38f3", cor3: "#4e4e4e" };
+    await saveSettings({cor1: getCssVar('--cor1'), cor2: getCssVar('--cor2'), cor3: getCssVar('--cor3')});
   });
 }
 }
