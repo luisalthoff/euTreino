@@ -1199,16 +1199,29 @@ function renderFechamento() {
     totalAReceber += clientUnpaid;
   });
 
+  /*
   const summaryHtml = `
     <div class="fechamento-summary">
-      <div class="summary-card received">
-        <span class="summary-label">RECEBIDO</span>
+      <div>
+        <span class="summary-label">✅</span>
         <span class="summary-val">R$ ${totalRecebido}</span>
       </div>
-      <div class="summary-card pending">
-        <span class="summary-label">A RECEBER</span>
+      <div>
+        <span class="summary-label">🟥</span>
         <span class="summary-val">R$ ${totalAReceber}</span>
       </div>
+    </div>
+  `;
+  */
+
+  const summaryHtml = `  
+    <div class="fechamento-summary">
+      <span class="summary-badge">✅</span>
+      <span class="summary-text">R$ ${totalRecebido}</span>
+    </div>
+    <div class="fechamento-summary">    
+      <span class="summary-badge">🟥</span>
+      <span class="summary-text">R$ ${totalAReceber}</span>
     </div>
   `;
 
@@ -1241,7 +1254,7 @@ function renderFechamento() {
     }
 
     const badgeClass = g.isPaid ? 'pay-badge paid' : 'pay-badge unpaid';
-    const badgeLabel = g.isPaid ? '✅' : '🅾️';
+    const badgeLabel = g.isPaid ? '✅' : '🟥';
     const textColor = getContrastColor(g.color);
     const isExpanded = state.expandedFechamentoKeys.has(g.key);
 
@@ -1550,6 +1563,7 @@ function setupAjustesControls()
 
     state.settings = { ...state.settings, cor1: "#ff7a01", cor2: "#be38f3", cor3: "#4e4e4e" };
     await saveSettings({cor1: getCssVar('--cor1'), cor2: getCssVar('--cor2'), cor3: getCssVar('--cor3')});
+    syncColorsToCSS();
   });
 }
 }
