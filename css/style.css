@@ -12,6 +12,7 @@
   --bg: #ffffff;
   --bg-soft: #f5f5f7;
   --red: #ff3b30;
+  --nav: #e1e1e1;
 }
 
 *{
@@ -28,6 +29,7 @@ html, body
   padding: 0;
   overflow: hidden;
   scrollbar-width: none;
+  background-color: var(--cor1);
 }
 
 html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
@@ -854,7 +856,7 @@ BOTTOM NAV
 .bottom-nav
 {  
   display: flex;
-  background-color: #f1f1f1;
+  background-color: var(--nav);
   padding-block: 10px;
   flex-shrink: 0;
 }
@@ -895,7 +897,7 @@ BOTTOM NAV
 {
   width: 100px;
   height: 100px;
-  background-color: #848289;
+  background-color: var(--muted);
   -webkit-mask: url('../img/foto.png') no-repeat center / contain;
   mask: url('../img/foto.png') no-repeat center / contain;
 }
@@ -916,28 +918,6 @@ BOTTOM NAV
 }
 
 /* Fechamento Payment Summary & Badges */
-.summary-card {
-  flex: 1;
-  border-radius: 12px;
-  padding: 10px 14px;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  background: var(--bg-soft);
-  text-align: center;
-  margin-bottom: 20px;  
-}
-.summary-card.received {
-  background: #eafaf0;
-  border-color: #b7ebc6;
-  margin-left: 50px;
-  margin-right: 20px;
-}
-.summary-card.pending {
-  background: #fff4eb;
-  border-color: #ffd8b8;
-}
-
 .fechamento-summary 
 {
   display: flex;
@@ -1099,12 +1079,12 @@ CLIENTS INFO SHARED POPUP TIME PICKER
   height: 36px;
   background: linear-gradient(
     to right,
-    #f1f1f1 0%,    /* Darker gray on the far left */
-    #fcfcfc 50%,   /* Bright white highlight in the center */
-    #f1f1f1 100%   /* Darker gray on the far right */
+    var(--nav) 0%,    /* Darker gray on the far left */
+    var(--border) 50%,   /* Bright white highlight in the center */
+    var(--nav) 100%   /* Darker gray on the far right */
   );
 
-  border-top: 1px solid #999999;
+  border-top: 1px solid var(--muted);
   border-bottom: 2px solid var(--bg);
   border-radius: 0;
   /*box-shadow: 10px 2px 6px rgba(0, 0, 0, 0.06);*/
@@ -1160,7 +1140,7 @@ CLIENTS INFO PHONE PICKER
   width: 100%;
   background: none;
   border: none;
-  border-bottom: 1px solid #f2f2f7;
+  border-bottom: 1px solid var(--nav);
   padding: 10px 14px;
   display: flex;
   align-items: center;

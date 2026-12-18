@@ -162,7 +162,6 @@ function getContrastColor(hex)
 }
 
 
-
 function populatePriceSelects() {
   const options = [];
   for (let p = 50; p < 1000; p += 5) {
