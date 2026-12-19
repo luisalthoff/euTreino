@@ -1008,7 +1008,7 @@ function setupFechamentoControls()
 {
   const monthCol = document.getElementById('fechamento-month-col');
   const yearCol = document.getElementById('fechamento-year-col');
-  const years = Array.from({ length: 7 }, (_, i) => 2024 + i);
+  const years = Array.from({ length: 15 }, (_, i) => 2024 + i);
 
   buildWheel(monthCol, MONTH_SHORT);
   buildWheel(yearCol, years);
@@ -1199,14 +1199,17 @@ function renderFechamento() {
     totalAReceber += clientUnpaid;
   });
 
-  const summaryHtml = `  
+  let periodoBalanco=getPeriodo();
+
+  const summaryHtml = `
     <div class="fechamento-summary">
-      <span class="summary-badge-pos">✅</span>
-      <span class="summary-text">R$ ${totalRecebido}</span>
-    </div>
-    <div class="fechamento-summary">    
-      <span class="summary-badge-neg">⬜️</span>
-      <span class="summary-text">R$ ${totalAReceber}</span>
+      <span class="summary-label">BALANÇO DE ${periodoBalanco}</span>
+      <div class="summary-card received">
+        <span class="summary-val">R$ ${totalRecebido}</span>
+      </div>
+      <div class="summary-card pending">
+        <span class="summary-val">R$ ${totalAReceber}</span>
+      </div>
     </div>
   `;
 
@@ -1239,7 +1242,7 @@ function renderFechamento() {
     }
 
     const badgeClass = g.isPaid ? 'pay-badge paid' : 'pay-badge unpaid';
-    const badgeLabel = g.isPaid ? '✅' : '⬜️';
+    const badgeLabel = g.isPaid ? '✅' : '🟧';
     const textColor = getContrastColor(g.color);
     const isExpanded = state.expandedFechamentoKeys.has(g.key);
 
@@ -1561,6 +1564,21 @@ function syncColorsToCSS()
   }
 }
 
+function getPeriodo()
+{
+  let periodo = state.fechamentoMode;
+  if (periodo === "mes")
+  {
+    let n = Number(state.fechamentoMonth + 1);
+    return WHEEL_MESES[n];
+
+  }
+  else if (periodo == "ano") {return state.fechamentoYear;}
+  else
+  {
+    return state.expandedFechamentoKeys.values();
+  }
+}
 
 // Start App
 initApp();
