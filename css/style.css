@@ -185,7 +185,6 @@ main
 .scroll-pad {
   overflow-y: auto;
   padding: 2px;
-  display: block;
 }
 
 /* 
@@ -662,7 +661,6 @@ Calendar Controls & Collapsible Grid
   display: flex;
   flex-direction: column;
   align-items: end;
-  padding-block: 0;
 }
 
 .range input {
