@@ -184,7 +184,7 @@ main
 
 .scroll-pad {
   overflow-y: auto;
-  padding: 16px;
+  
   display: block;
 }
 
@@ -627,7 +627,6 @@ Calendar Controls & Collapsible Grid
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
-  background-color: var(--cor1);
 }
 
 .seg-btn 
@@ -639,6 +638,7 @@ Calendar Controls & Collapsible Grid
   font-size: var(--fnt1);
   cursor: pointer;
   background-color: var(--border);
+  
 }
 
 .seg-btn.active {
@@ -652,7 +652,7 @@ Calendar Controls & Collapsible Grid
 }
 
 .filter-panel.mes.active {
-  display: block;
+  display: flex;
   width: 33%;
 }
 .filter-panel.ano.active{
@@ -662,25 +662,23 @@ Calendar Controls & Collapsible Grid
   display: flex;
   flex-direction: column;
   align-items: end;
-  padding: 0;
-  
+  padding-block: 0;
 }
 
 .range input {
-  background-color: #ffff0099;
   border: 1px solid var(--border);
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
   position: relative;
-  width: 121px;
+  width: fit-content;
   margin:1px;
-  padding:1px;
+  padding-top:10px;
   gap:0;
 }
 
 label[for="range"] {
-  font-size: 0.6rem;
+  font-size: 1.2rem;
 }
 
 .bar-main-text {
@@ -695,7 +693,6 @@ label[for="range"] {
 }
 
 .pay-badge {
-  background: red;
   border: none;
   padding: 0;
   font-size: 1.25rem;
