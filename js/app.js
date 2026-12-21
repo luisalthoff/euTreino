@@ -1201,14 +1201,13 @@ function renderFechamento() {
 
   let periodoBalanco=getPeriodo();
 
-  const summaryHtml = `
-    <div class="fechamento-summary">
-      <span class="summary-label">BALANÇO DE ${periodoBalanco}</span>
-      <div class="summary-card received">
-        <span class="summary-val">R$ ${totalRecebido}</span>
-      </div>
-      <div class="summary-card pending">
-        <span class="summary-val">R$ ${totalAReceber}</span>
+  const summaryHtml = 
+  `
+    <div class="summary-card">   
+      <p class="summary-label">BALANÇO - ${periodoBalanco}</p>
+      <div class="summary-val">
+        <span class="pos">R$ ${totalRecebido}</span>
+        <span class="neg">R$ -${totalAReceber}</span>
       </div>
     </div>
   `;

@@ -5,6 +5,8 @@
   --cor1: #ff00ff;
   --cor2: #be38f3;
   --cor3: #4e4e4e;
+  --txt1: color: oklch(from var(--cor1) clamp(0.22, (0.65 - l) * 999, 0.96) 0.05 h);
+  --txt2: color: oklch(from var(--cor2) clamp(0.22, (0.65 - l) * 999, 0.96) 0.05 h);
   --card: 00B2E3;
   --text: #222222;
   --muted: #969696;
@@ -12,11 +14,13 @@
   --bg: #ffffff;
   --bg-soft: #f5f5f7;
   --red: #ff3b30;
+  --grn: #1e9e3a; 
   --nav: #e1e1e1;
   --inv: clamp(0.20, 0.94 - (l * 0.74) + (c * 1.4), 0.93) calc(c * 0.82) h;
 
+  --fnt0: 0.7rem;
   --fnt1: 0.9rem;
-  --fnt2: 1.0rem;
+  --fnt2: 1.1rem;
   
   --w-alt: 100px;
 }
@@ -28,6 +32,7 @@
   font-weight: 400;
 }
 
+/*
 @layer components {
   header {
     position: fixed;
@@ -42,13 +47,28 @@
     padding-block-start: calc(1rem + env(safe-area-inset-top));
     padding-block-end: 1rem;
     padding-inline: 1rem;
-    /* Avoid backdrop-filter here; it disables Safari 26 edge tinting */
+    /* Avoid backdrop-filter here; it disables Safari 26 edge tinting 
   }
+*/
 
-  main {
+.top-bar 
+{
+  background-color: var(--cor1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  flex-shrink: 0;
+  position: relative;
+  padding: 10px;
+  z-index: 10;
+}
+
+/*
+main {
     padding-block-start: calc(4.5rem + env(safe-area-inset-top));
   }
-}
+*/
 
 html, body 
 {
@@ -89,21 +109,6 @@ main
   font-size: 1.3rem;
   color: var(--cor2);
   margin-right: 0.9rem;
-}
-
-.top-bar 
-{
-  background-color: var(--cor1);
-  width: 100%;
-  padding-block-start: calc(1rem + env(safe-area-inset-top)); 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 54px;
-  flex-shrink: 0;
-  position: relative;
-  padding: 10px;
-  z-index: 10;
 }
 
 .view 
@@ -256,8 +261,8 @@ Calendar Controls & Collapsible Grid
   cursor: pointer;
 }
 .day-cell.today {
-  color: var(--cor2);
-  background-color: var(--cor2-text);
+  background-color: var(--cor1);
+  color: oklch(from var(--cor1) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
 }
 
 .day-cell.selected {
@@ -320,7 +325,7 @@ Calendar Controls & Collapsible Grid
   border-radius: 12px;
   border: none;
   font-size: 0.98rem;
-  box-shadow: 1px 2px 6px rgba(0,0,0,0.512);
+  box-shadow: 1px 2px 6px rgba(0,0,0,0.5);
   width: fit-content;
 }
 
@@ -343,11 +348,10 @@ Calendar Controls & Collapsible Grid
 /* Aula Avulsa */
 .avulsa-banner {
   position: relative;
-  height: 170px;
+  height: 200px;
 }
 
 .avulsa-banner img {
-  width: 100%;
   height: 100%;
   object-fit: cover;
   filter: grayscale(100%) contrast(110%);
@@ -356,15 +360,17 @@ Calendar Controls & Collapsible Grid
 .banner-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.75), transparent 60%);
   display: flex;
   align-items: flex-end;
   padding: 14px 16px;
 }
 
-.banner-overlay h2 {
-  color: var(--bg);
+.banner-overlay h2 
+{
+  color: var(--border);
   font-size: 1.15rem;  
+  text-shadow: 
+   1px 1px 0px var(--text);
 }
 
 .avulsa-body {
@@ -444,11 +450,11 @@ Calendar Controls & Collapsible Grid
 }
 .wheel-col {
   position: relative;
-  height: 70%;
+  height: 100%;
   overflow-y: scroll;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
-  padding: 14px 0;
+  padding: 54px 0;
 }
 
 .ios-wheel.single-wheel .wheel-col {
@@ -457,7 +463,7 @@ Calendar Controls & Collapsible Grid
 
 .wheel-col::-webkit-scrollbar { display: none; }
 .wheel-item {
-  height: 26px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -560,6 +566,7 @@ Calendar Controls & Collapsible Grid
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  transition: transform 0.15s ease;
 }
 
 .color-picker-btn input[type="color"] {
@@ -628,18 +635,18 @@ Calendar Controls & Collapsible Grid
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
+  margin-bottom: 12px;
 }
 
 .seg-btn 
 {
   flex: 1;
-  border: 1px solid var(--bg);
+  border: none;
   color: var(--text);
   padding: 8px 0;
   font-size: var(--fnt1);
   cursor: pointer;
   background-color: var(--border);
-  
 }
 
 .seg-btn.active {
@@ -649,7 +656,6 @@ Calendar Controls & Collapsible Grid
 
 .filter-panel {
   display: none;
-  height: 60px;
 }
 
 .filter-panel.mes.active {
@@ -665,20 +671,21 @@ Calendar Controls & Collapsible Grid
   align-items: end;
 }
 
+.range-lbl
+{
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
 .range input {
   border: 1px solid var(--border);
   border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  position: relative;
-  width: fit-content;
-  margin:1px;
-  padding-top:10px;
-  gap:0;
+  padding: 8px;
 }
 
 label[for="range"] {
-  font-size: 1.2rem;
+  font-size: var(--fnt1);
 }
 
 .bar-main-text {
@@ -702,28 +709,19 @@ label[for="range"] {
 
 .pay-badge.unpaid
 {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
 }
 
 .pay-badge:active {
   transform: scale(0.9);
 }
 
-.fecha-top{
-  background-color: var(--border);
-}
-
-.fecha-bot{
-  background-color: white;
-  padding: 20px;
-}
-
 .fechamento-group.is-paid .fechamento-bar {
   opacity: 0.82;
 }
 
-.fechamento-row {
-  
+.fechamento-row 
+{  
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -731,7 +729,7 @@ label[for="range"] {
 }
 
 .fechamento-row .pay-badge {
-  margin-top: 10px; /* Centers the emoji vertically with the top bar even when details expand */
+  margin-top: 10px; 
   flex-shrink: 0;
 }
 
@@ -752,44 +750,38 @@ label[for="range"] {
   transform: rotate(90deg);
 }
 
-
-/* Fechamento Payment Summary & Badges */
-.fechamento-summary {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 14px;
-}
 .summary-card {
-  flex: 1;
   border-radius: 12px;
-  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  border: 1px solid var(--border);
-  background: var(--bg-soft);
+  border: 1px solid #d0d0d0;
+  width: 90%;
+  margin-bottom: 20px;
 }
-.summary-card.received {
-  background: #eafaf0;
-  border-color: #b7ebc6;
+
+.summary-val
+{
+  display:flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 16%;
+  padding-bottom: 8px;
+  width: 100%;
+  font-size: var(--fnt2);
 }
-.summary-card.pending {
-  background: #fff4eb;
-  border-color: #ffd8b8;
-}
+
 .summary-label {
-  font-size: 0.68rem;
-  letter-spacing: 0.5px;
-  color: var(--muted);
+  font-size: var(--fnt0);
+  width: 100%;
+  text-align: center;
 }
-.summary-card.received .summary-val {
-  color: #1e9e3a;
-  font-size: 1.15rem;
-}
-.summary-card.pending .summary-val {
-  color: #e65c00;
-  font-size: 1.15rem;
+.pos {
+  color: var(--grn);
   
+}
+.neg {
+  color: var(--red);
 }
 
 .fechamento-bar {

@@ -51,7 +51,7 @@
       </header>
 
       <div class="avulsa-banner">
-        <img src="img/imgBWAvulsa.png" alt="Treino" />
+        <img src="img/imgBWAvulsa.jpg" alt="Treino" />
         <div class="banner-overlay">
           <h2 id="avulsa-title">Aula Avulsa - 01/01/01</h2>
         </div>
@@ -159,25 +159,29 @@
         </div>
 
         <!-- Filter Controls -->
-        <div id="filter-mes" class="filter-panel active">
+        <div id="filter-mes" class="filter-panel mes active">
           <div class="ios-wheel single-wheel">
             <div class="wheel-highlight"></div>
             <div class="wheel-col" id="fechamento-month-col"></div>
           </div>
         </div>
 
-        <div id="filter-ano" class="filter-panel">
+        <div id="filter-ano" class="filter-panel ano">
           <div class="ios-wheel single-wheel">
             <div class="wheel-highlight"></div>
             <div class="wheel-col" id="fechamento-year-col"></div>
           </div>
         </div>
 
-        <div id="filter-datas" class="filter-panel date-range-box">
-            <label for="range">⇥</label>
-            <input type="date" id="fechamento-start-date" />  
+        <div id="filter-datas" class="filter-panel range">
+          <div class="range-lbl"> 
             <label for="range">⇤</label>
+            <input type="date" id="fechamento-start-date" />  
+          </div>
+          <div class="range-lbl"> 
+            <label for="range">⇥</label>
             <input type="date" id="fechamento-end-date" />
+          </div>
         </div>
 
       <!-- Client Billing Accordions -->
