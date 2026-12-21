@@ -24,7 +24,7 @@ main {
 
 :root 
 {
-  --cor1: #ff00ff;
+  --cor1: transparent;
   --cor2: #be38f3;
   --cor3: #4e4e4e;
   --txt1: color: oklch(from var(--cor1) clamp(0.22, (0.65 - l) * 999, 0.96) 0.05 h);
@@ -94,18 +94,25 @@ main
   color: var(--cor2);
   margin-right: 0.9rem;
 }
+  
+/*    padding-block-start: calc(1rem + env(safe-area-inset-top));
+    padding-block-end: 1rem;
+  */  
 
 .top-bar 
 {
-  background-color: var(--cor1);
+  
+  inset-block-start: 0;
+  inset-inline: 0;
+  background-color: black;
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 54px;
   flex-shrink: 0;
-  position: relative;
   padding: 10px;
   z-index: 10;
+  width: 100%;
 }
 
 .view 
