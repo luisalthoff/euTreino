@@ -88,13 +88,55 @@ function getCssVar(name)
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-function showView(viewId)
-{
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById(viewId).classList.add('active');
+const VIEW_TITLES = {
+  'view-agenda': 'Agenda',
+  'view-clientes': 'Clientes',
+  'view-fechamento': 'Fechamento',
+  'view-ajustes': 'Ajustes',
+};
 
-  const isModal = document.getElementById(viewId).classList.contains('modal-view');
+function showView(viewId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const targetView = document.getElementById(viewId);
+  targetView.classList.add('active');
+
+  const isModal = targetView.classList.contains('modal-view');
   document.getElementById('bottom-nav').style.display = isModal ? 'none' : 'flex';
+
+  const appHeader = document.getElementById('app-header');
+  if (appHeader && !isModal) {
+    appHeader.querySelectorAll('[data-view]').forEach(btn => {
+      btn.hidden = btn.dataset.view !== viewId;
+    });
+
+    if (viewId === 'view-agenda') {
+      updateAgendaHeader();
+    } else {
+      const titleEl = appHeader.querySelector('h1');
+      if (titleEl) titleEl.textContent = VIEW_TITLES[viewId] || '';
+    }
+  }
+}
+
+function updateAgendaHeader() {
+  const titleEl = document.querySelector('#app-header h1');
+  const controlsEl = document.querySelector('.calendar-controls');
+
+  if (controlsEl) {
+    controlsEl.style.display = state.isCalendarCollapsed ? 'none' : 'flex';
+  }
+
+  if (titleEl) {
+    if (state.isCalendarCollapsed) {
+      const d = state.selectedDate;
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yy = String(d.getFullYear()).slice(-2);
+      titleEl.innerHTML = `Agenda <small style="font-size: 0.85rem; opacity: 0.9;">- ${dd}/${mm}/${yy}</small>`;
+    } else {
+      titleEl.textContent = 'Agenda';
+    }
+  }
 }
 
 function syncFechamentoDefaults()
@@ -174,27 +216,6 @@ function populatePriceSelects() {
 // ============================================================================
 // 5. AGENDA & COLLAPSIBLE CALENDAR
 // ============================================================================
-
-function updateAgendaHeader() {
-  const titleEl = document.querySelector('#view-agenda .top-bar h1');
-  const controlsEl = document.querySelector('.calendar-controls');
-
-  if (controlsEl) {
-    controlsEl.style.display = state.isCalendarCollapsed ? 'none' : 'flex';
-  }
-
-  if (titleEl) {
-    if (state.isCalendarCollapsed) {
-      const d = state.selectedDate;
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yy = String(d.getFullYear()).slice(-2);
-      titleEl.innerHTML = `Agenda <small style="font-size: 0.85rem; opacity: 0.9;">- ${dd}/${mm}/${yy}</small>`;
-    } else {
-      titleEl.textContent = 'Agenda';
-    }
-  }
-}
 
 function setupAgendaControls()
 {
@@ -1479,21 +1500,19 @@ function setupAvulsaDeleteModal() {
 
 function setupAjustesControls()
 {
-  for (const cor of CORES) 
-  {
+  for (const cor of CORES) {
     const input = document.getElementById(`set-${cor}`);
-    if (!input) return; 
-    
-    input.addEventListener("input", () => 
-    {
+    if (!input) continue;
+
+    input.addEventListener('input', () => {
       state.settings[cor] = input.value;
       document.documentElement.style.setProperty(`--${cor}`, input.value);
-      document.documentElement.style.setProperty(`--${cor}`, state.settings[cor]);
-
+      if (cor === 'cor1') {
+        applyTopBarSafeArea(input.value);
+      }
     });
 
-    input.addEventListener("change", (e) => 
-    {
+    input.addEventListener('change', (e) => {
       saveSettings({ [cor]: e.target.value });
     });
   }
@@ -1555,12 +1574,27 @@ function setupAjustesControls()
 }
 }
 
-function syncColorsToCSS() 
-{
+function applyTopBarSafeArea(hexColor) {
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute('content', hexColor);
+  }
+
+  const appHeader = document.getElementById('app-header');
+  if (appHeader) {
+    appHeader.style.display = 'none';
+    void appHeader.offsetHeight;
+    appHeader.style.display = '';
+  }
+}
+
+function syncColorsToCSS() {
   for (const cor of CORES) {
     document.documentElement.style.setProperty(`--${cor}`, state.settings[cor]);
-    document.getElementById(`set-${cor}`).value = state.settings[cor];
+    const input = document.getElementById(`set-${cor}`);
+    if (input) input.value = state.settings[cor];
   }
+  applyTopBarSafeArea(state.settings.cor1);
 }
 
 function getPeriodo()
