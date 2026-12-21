@@ -11,28 +11,27 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <header id="app-header" class="top-bar">
-    <div class="header-slot-left">
-      <button id="btn-open-avulsa" class="icon-btn" title="Aula Avulsa" data-view="view-agenda">
-        <div class="header-mask-icon icon-avulso"></div>
-      </button>
-    </div>
-
-    <h1 id="header-title">Agenda</h1>
-
-    <div class="header-slot-right">
-      <button type="button" id="btn-toggle-calendar" class="icon-btn" title="Alternar Calendário" data-view="view-agenda">
-        <div id="cal-toggle-mask" class="header-mask-icon icon-day"></div>
-      </button>
-      <button type="button" id="btn-add-client" class="icon-btn" title="Novo Cliente" data-view="view-clientes" hidden>
-        <div class="header-mask-icon icon-add"></div>
-      </button>
-    </div>
-  </header>
-
   <main class="app-shell">
+    <header id="app-header" class="top-bar">
+      <div class="header-slot-left">
+        <button id="btn-open-avulsa" class="icon-btn" title="Aula Avulsa" data-view="view-agenda">
+          <div class="header-mask-icon icon-avulso"></div>
+        </button>
+      </div>
 
-    <!-- =========== AGENDA ===========-->
+      <h1 id="header-title">Agenda</h1>
+
+      <div class="header-slot-right">
+        <button type="button" id="btn-toggle-calendar" class="icon-btn" title="Alternar Calendário" data-view="view-agenda">
+          <div id="cal-toggle-mask" class="header-mask-icon icon-day"></div>
+        </button>
+        <button type="button" id="btn-add-client" class="icon-btn" title="Novo Cliente" data-view="view-clientes" hidden>
+          <div class="header-mask-icon icon-add"></div>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========== AGENDA -->
     <div id="view-agenda" class="view active">
       <div class="main-content">
         <div class="calendar-controls">
@@ -48,12 +47,12 @@
       </div>
     </div>
 
-    <!-- =========== CLIENTES ===========-->
+    <!-- =========== CLIENTES -->
     <div id="view-clientes" class="view">
       <div id="clients-list" class="main-content scroll-pad"></div>
     </div>
 
-    <!-- =========== FECHAMENTO ===========-->
+    <!-- =========== FECHAMENTO -->
     <div id="view-fechamento" class="view">
       <div class="main-content scroll-pad">
         <!-- Segmented Control -->
@@ -93,7 +92,7 @@
       </div>
     </div>
 
-    <!-- =========== AJUSTES ===========-->
+    <!-- =========== AJUSTES -->
     <div id="view-ajustes" class="view">
       <div class="main-content scroll-pad">
         <div class="settings-row">
@@ -151,7 +150,7 @@
       </div>
     </div>
   
-    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <!-- =========== BOTTOM NAV -->
     <nav id="bottom-nav" class="bottom-nav">
       <button class="nav-item active" data-target="view-agenda">
         <div class="nav-mask-icon icon-agenda"></div>
@@ -172,7 +171,7 @@
     </nav>
   </main>    
   
-  <!-- ==================== AULA AVULSA (MODAL) ==================== -->
+  <!-- ============= AULA AVULSA (MODAL) -->
   <div id="view-avulsa" class="view modal-view">
     <header class="top-bar">
       <button id="btn-cancel-avulsa" class="text-btn">Cancelar</button>
@@ -221,7 +220,7 @@
       </div>
     </div>
   </div>
-  <!-- ==================== INFO (ADD/EDIT CLIENT) ==================== -->
+  <!-- ============= INFO CLIENT (MODAL) -->
   <div id="view-info" class="view modal-view">      
     <header class="top-bar">
       <button type="button" id="btn-back-info" class="icon-chevron-back">&lt;</button>
@@ -258,7 +257,7 @@
       <div id="info-weekdays-box" class="weekdays-schedule-card"></div>
     </div>
   </div>
-  <!-- ==================== MODAL: SHARED TIME WHEEL PICKER ==================== -->
+  <!-- ============= WHEEL POP-UP (MODAL) -->
   <div id="time-wheel-modal" class="overlay-modal hidden">
     <div class="wheel-modal-stack">
       <span id="time-wheel-day-label" class="wheel-title"></span>
@@ -270,7 +269,7 @@
       </div>
     </div>
   </div>
-  <!-- ==================== MODAL: MESSAGE TEMPLATE EDITOR ==================== -->
+  <!-- ============= AJUSTES MESSAGES (MODAL) -->
   <div id="msg-modal" class="overlay-modal hidden">
     <div class="modal-card">
       <h3 id="msg-modal-title">Editar Mensagem</h3>
@@ -281,7 +280,7 @@
       </div>
     </div>
   </div>
-  <!-- ==================== MODAL: CONFIRM REMOVE AULA AVULSA ==================== -->
+  <!-- ============= DELETE AVULSA (MODAL) -->
   <div id="avulsa-delete-modal" class="overlay-modal hidden">
     <div class="modal-card">
       <h3>Remover aula avulsa?</h3>
