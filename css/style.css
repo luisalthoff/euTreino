@@ -24,7 +24,7 @@ main {
 
 :root 
 {
-  --cor1: transparent;
+  --cor1: #009999;
   --cor2: #be38f3;
   --cor3: #4e4e4e;
   --txt1: color: oklch(from var(--cor1) clamp(0.22, (0.65 - l) * 999, 0.96) 0.05 h);
@@ -61,7 +61,7 @@ html, body
   padding: 0;
   overflow: hidden;
   scrollbar-width: none;
-  background-color: var(--cor1);
+  
 }
 
 html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
@@ -101,10 +101,10 @@ main
 
 .top-bar 
 {
-  
+
   inset-block-start: 0;
   inset-inline: 0;
-  background-color: black;
+  background-color: var(--cor1);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -112,7 +112,7 @@ main
   flex-shrink: 0;
   padding: 10px;
   z-index: 10;
-  width: 100%;
+  width: 10%;
 }
 
 .view 

@@ -5,7 +5,7 @@ const state =
 {
   settings:
   {
-    cor1: "#ff7a01",
+    cor1: "#009999",
     cor2: "#be38f3",
     cor3: "#4e4e4e",    
     trainer_name: 'Bea Meinhardt Cazula',
