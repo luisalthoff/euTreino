@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+    :root 
+    {
+        --base-bg: #ff00ff;
+        --base-ct: #ffffff;
+        --base-c2: #0000ff;
+        --base-c3: #161616;
+        --bg: var(--base-bg);
+        --ct: var(--base-ct);
+        --c2: var(--base-c2);
+        --c3: var(--base-c3);
+        --inv: clamp(0.20, 0.94 - (l * 0.74) + (c * 1.4), 0.93) calc(c * 0.82) h;
+
+        color-scheme: light;
+        --to-dark: clamp(0.20, 0.94 - (l * 0.74) + (c * 1.4), 0.93) calc(c * 0.82) h;
+
+        /* Define light and auto-dark together in one line */
+        --bkd1: light-dark(#00119922, oklch(from #00119922 var(--to-dark)));
+        --bkd2: light-dark(#ffffff, oklch(from #ffffff var(--to-dark)));
+        --txt1: light-dark(#1a1a1a, oklch(from #1a1a1a var(--to-dark)));
+        --txt2: light-dark(#0000ff, oklch(from #0000ff var(--to-dark)));
+    }
+
+    [data-theme="dark"] 
+    {
+        color-scheme: dark; /* Automatically flips every light-dark() variable on the page */
+        /*
+        --bg: oklch(from var(--base-bg) var(--inv));
+        --ct: oklch(from var(--base-ct) clamp(0.20, 0.94 - (l * 0.74) + (c * 1.4), 0.93)calc(c * 0.82) h);
+        --c2: oklch(from var(--base-c2) clamp(0.20, 0.94 - (l * 0.74) + (c * 1.4), 0.93)calc(c * 0.82) h);        
+        --c3: oklch(from var(--base-c3) clamp(0.20, 0.94 - (l * 0.74) + (c * 1.4), 0.93)calc(c * 0.82) h);        
+
+        --cBKP: oklch(from var(--base-c2) clamp(0.15, calc(1.1 - l), 0.94) calc(c * 0.8) h);*/
+    }
+
+    body 
+    {
+        font-family: system-ui, -apple-system, sans-serif;
+        background-color: var(--bkd1);
+        color: var(--txt1);
+        min-height: 100vh;
+        line-height: 1.5;
+        /*-webkit-font-smoothing: antialiased;*/
+    }
+    
+    .ret 
+    {
+        width: 200px;
+        height: 100px;
+        background-color: var(--bkd1);
+        color: var(--txt1);
+        padding: 20px;
+    }
+
+    .res
+    {
+        width: 400px;
+        height: 100px;
+        background-color: var(--bkd2);
+        padding: 20px;
+        color: var(--txt2);
+    }
+    </style>
+</head>
+<body>
+    <main>
+        <div>
+            <button id="tog" class="btn">Toggle Dark Mode</button>
+        </div>
+        <div class="ret">
+            <p class="ct">Linha 1 bla bla bla</p>
+            <p class="ct">Linha 2 bla bla bla</p>
+        </div>
+        <div id="res" class="res">
+            okokok
+        </div>
+    </main>
+    <script>
+        const tog = document.getElementById("tog");
+        tog.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark')
+        });
+
+        function hexToOklch(hex) 
+        {
+            const el = document.createElement('div');
+            const tx = document.getElementById("res");
+            el.style.backgroundColor = `oklch(from ${hex} l c h)`;
+            document.body.appendChild(el);
+            const result = getComputedStyle(el).backgroundColor;
+            el.remove();
+            tx.textContent = result;
+            
+        }
+        console.log("ok");
+        hexToOklch("#ffffff");
+    </script>
+</body>
+</html>
+
+oklch(from var(--base-c7) clamp(0.20, 0.94 - (l * 0.74) + (c * 1.4), 0.93)calc(c * 0.82) h);        
+0.999994 0.0000497986 23.7884
