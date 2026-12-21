@@ -1,4 +1,26 @@
 
+/*
+@layer components {
+  header {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--header-bg);
+    color: #f8fafc;
+    padding-block-start: calc(1rem + env(safe-area-inset-top));
+    padding-block-end: 1rem;
+    padding-inline: 1rem;
+    /* Avoid backdrop-filter here; it disables Safari 26 edge tinting 
+  }
+
+main {
+    padding-block-start: calc(4.5rem + env(safe-area-inset-top));
+  }
+*/
 
 :root 
 {
@@ -31,44 +53,6 @@
   -webkit-tap-highlight-color: transparent;
   font-weight: 400;
 }
-
-/*
-@layer components {
-  header {
-    position: fixed;
-    inset-block-start: 0;
-    inset-inline: 0;
-    z-index: 10;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: var(--header-bg);
-    color: #f8fafc;
-    padding-block-start: calc(1rem + env(safe-area-inset-top));
-    padding-block-end: 1rem;
-    padding-inline: 1rem;
-    /* Avoid backdrop-filter here; it disables Safari 26 edge tinting 
-  }
-*/
-
-.top-bar 
-{
-  background-color: var(--cor1);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 54px;
-  flex-shrink: 0;
-  position: relative;
-  padding: 10px;
-  z-index: 10;
-}
-
-/*
-main {
-    padding-block-start: calc(4.5rem + env(safe-area-inset-top));
-  }
-*/
 
 html, body 
 {
@@ -109,6 +93,19 @@ main
   font-size: 1.3rem;
   color: var(--cor2);
   margin-right: 0.9rem;
+}
+
+.top-bar 
+{
+  background-color: var(--cor1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  flex-shrink: 0;
+  position: relative;
+  padding: 10px;
+  z-index: 10;
 }
 
 .view 
@@ -186,7 +183,6 @@ main
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  
 }
 
 .scroll-pad {
