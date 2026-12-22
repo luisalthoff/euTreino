@@ -314,22 +314,24 @@ function renderCalendar() {
 function renderAgendaTimeline()
 {
   const timeline = document.getElementById('agenda-timeline');
-  timeline.innerHTML = '';
-
   const isoDate = formatDateISO(state.selectedDate);
   const weekdayKey = DAY_KEYS[state.selectedDate.getDay()];
-  const is45Min = Number(state.settings.class_duration) === 45;
-
-  // Gather recurring clients for this weekday + single classes for this exact date
+  const durationMin = Number(state.settings.class_duration) || 60; // 45px or 60px (1px = 1min)
+  const START_HOUR = 6;
+  const END_HOUR = 23;
+  const PX_PER_MIN = 1; // 60px per hour
   const sessions = [];
 
-  state.clients.forEach(client =>
+  timeline.innerHTML = '';
+  
+  state.clients.forEach(client => 
   {
     const schedTime = client.weekly_schedule?.[weekdayKey];
-    if (schedTime)
+    if (schedTime) 
     {
       const existingLog = state.attendanceLogs.find(l => l.client_id === client.id && l.session_date === isoDate);
-      sessions.push({
+      sessions.push(
+      {
         type: 'recurring',
         clientId: client.id,
         name: client.name,
@@ -341,67 +343,77 @@ function renderAgendaTimeline()
     }
   });
 
-  state.singleClasses
-    .filter(sc => sc.session_date === isoDate)
-    .forEach(sc => {
-      const matchedClient = state.clients.find(c => c.id === sc.client_id);
-      sessions.push({
-        type: 'single',
-        singleId: sc.id,
-        name: sc.guest_name,
-        color: matchedClient ? matchedClient.card_color : '#00B2E3',
-        time: sc.session_time,
-        price: Number(sc.price),
-        status: sc.status || '🟣'
-      });
+  state.singleClasses.filter(sc => sc.session_date === isoDate).forEach(sc => 
+  {
+    const matchedClient = state.clients.find(c => c.id === sc.client_id);
+    sessions.push({
+      type: 'single',
+      singleId: sc.id,
+      name: sc.guest_name,
+      color: matchedClient ? matchedClient.card_color : '#00B2E3',
+      time: sc.session_time,
+      price: Number(sc.price),
+      status: sc.status || '🟣'
     });
+  });
 
-  // Render hourly slots 06:00 to 23:00
-  for (let h = 6; h <= 22; h++) {
-    const hourPrefix = String(h).padStart(2, '0');
-    const hourLabel = `${hourPrefix}:00`;
-    const slotSessions = sessions.filter(s => s.time.startsWith(hourPrefix + ':'));
+  // 2. Build the timeline grid canvas (17 hours * 60px = 1020px)
+  const canvas = document.createElement('div');
+  canvas.className = 'timeline-canvas';
+  canvas.style.height = `${(END_HOUR - START_HOUR + 1) * 60}px`;
+
+  for (let h = START_HOUR; h <= END_HOUR; h++) 
+  {
+    const hourLabel = `${String(h).padStart(2, '0')}:00`;
     const row = document.createElement('div');
     row.className = 'hour-row';
-    row.innerHTML = `<div class="hour-label">${hourLabel}</div><div class="hour-slot"></div>`;
-    const slotEl = row.querySelector('.hour-slot');
+    row.style.top = `${(h - START_HOUR) * 60}px`;
+    row.innerHTML = `<div class="hour-label">${hourLabel}</div><div class="hour-line"></div>`;
+    canvas.appendChild(row);
+  }
 
-    slotSessions.forEach((sess) =>
-    { 
-      const item = document.createElement("div");
-      item.className = "session-item";
+  // 3. Group sessions by exact time so simultaneous classes sit side-by-side
+  const byTime = {};
+  sessions.forEach(sess => {
+    if (!byTime[sess.time]) byTime[sess.time] = [];
+    byTime[sess.time].push(sess);
+  });
 
-      // Vertical duration: 45 min = 36px, 60 min = 46px
+  Object.entries(byTime).forEach(([timeStr, group]) => 
+  {
+    const [hh, mm] = timeStr.split(':').map(Number);
+    const topPx = ((hh - START_HOUR) * 60 + mm) * PX_PER_MIN;
+
+    const cluster = document.createElement('div');
+    cluster.className = 'session-cluster';
+    cluster.style.top = `${topPx}px`;
+    cluster.style.height = `${durationMin * PX_PER_MIN}px`;
+
+    group.forEach(sess => 
+    {
       const textColor = getContrastColor(sess.color);
-      const pillStyle = is45Min
-        ? `background:${sess.color}; color:${textColor}; height:36px; padding:4px 16px; display:flex; align-items:center;`
-        : `background:${sess.color}; color:${textColor}; min-height:46px; display:flex; align-items:center;`;
+      const item = document.createElement('div');
+      item.className = 'session-item';
 
       item.innerHTML = `
-        <div class="session-pill" style="${pillStyle}">
-          <span>${sess.name} ${sess.time.endsWith(":00") ? '' : `<small>(${sess.time})</small>`}</span>
+        <div class="session-pill" style="background:${sess.color}; color:${textColor};">
+          <span class="session-name">${sess.name}</span>
         </div>
         <button type="button" class="status-dot-btn" title="Alterar status">${sess.status}</button>
       `;
 
-      const dotBtn = item.querySelector(".status-dot-btn");
+      const dotBtn = item.querySelector('.status-dot-btn');
       let tapTimer = null;
-      
-      dotBtn.addEventListener("click", (e) =>
+
+      dotBtn.addEventListener('click', (e) => 
       {
         e.stopPropagation();
-        if (sess.type === 'single')
-        {
-          if (tapTimer)
-          {
-            // Second tap within 260ms -> Double-tap!
+        if (sess.type === 'single') {
+          if (tapTimer) {
             clearTimeout(tapTimer);
             tapTimer = null;
             promptRemoveSingleClass(sess);
-          }
-          else
-          {
-            // Wait 260ms to confirm it's a single-tap before cycling color
+          } else {
             tapTimer = setTimeout(() => {
               tapTimer = null;
               toggleSessionStatus(sess, isoDate);
@@ -412,10 +424,13 @@ function renderAgendaTimeline()
         }
       });
 
-      slotEl.appendChild(item);
+      cluster.appendChild(item);
     });
-    timeline.appendChild(row);
-  }
+
+    canvas.appendChild(cluster);
+  });
+
+  timeline.appendChild(canvas);
 }
 
 async function toggleSessionStatus(sess, isoDate)
