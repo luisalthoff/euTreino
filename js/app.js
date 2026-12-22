@@ -1633,6 +1633,21 @@ function setupAvulsaDeleteModal() {
 
 function setupAjustesControls()
 {
+  const forceUpdateBtn = document.getElementById('btn-force-update');
+  if (forceUpdateBtn) {
+    forceUpdateBtn.addEventListener('click', async () => {
+      forceUpdateBtn.style.opacity = '0.5';
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.update();
+        }
+      } finally {
+        window.location.reload();
+      }
+    });
+  }
+
   for (const cor of CORES) {
     const input = document.getElementById(`set-${cor}`);
     if (!input) continue;
@@ -2017,6 +2032,39 @@ function setupAvaliacoesControls() {
   });
 }
 
-
 // Start App
 initApp();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data?.type === 'APP_VERSION') {
+      const label = document.getElementById('app-version-label');
+      if (label) label.textContent = e.data.version.replace('euTreino-', '');
+    }
+  });
+
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      // Request version string once active
+      navigator.serviceWorker.ready.then((readyReg) => {
+        readyReg.active?.postMessage('GET_VERSION');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update();
+      });
+
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker?.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            window.location.reload();
+          }
+        });
+      });
+    }).catch((err) => {
+      console.warn('Service Worker registration failed:', err);
+    });
+  });
+}
+

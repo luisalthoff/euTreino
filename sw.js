@@ -1,4 +1,5 @@
-const CACHE_NAME = 'euTreino-v2.2';
+const CACHE_PREFIX = 'euTreino-';
+const CACHE_NAME = 'euTreino-v2.3';
 const ASSETS = [
   "./",
   "index.html",
@@ -19,41 +20,53 @@ const ASSETS = [
   "img/i192.png",
   "img/i512.png",
   "img/imgBWAvulsa.png",
-  "img/imgBWAjuda.png"
+  "img/imgBWAjuda.png",
+  "img/imgBWOpcionais.jpg",
+  "img/imgBWAvaliacoes1.jpg",
+  "img/imgBWAvaliacoes2.jpg"
 ];
 
 self.addEventListener('install', (e) => {
+  self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
-  // Always fetch live data from Supabase
+  if (e.request.method !== 'GET') return;
   if (e.request.url.includes('supabase.co')) return;
 
-  // Network-first for app files, falling back to cache when offline
+  // Bypass Safari's HTTP disk cache when online, fall back to SW cache offline
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        }
         return res;
       })
       .catch(() => caches.match(e.request))
   );
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data === 'GET_VERSION') {
+    e.source?.postMessage({ type: 'APP_VERSION', version: CACHE_NAME });
+  }
 });
