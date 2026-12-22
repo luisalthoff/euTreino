@@ -462,10 +462,6 @@ body:has(.modal-view.active) .app-shell {
   right: 4px;
 }
 
-
-
-/*===========================================*/
-
 .ios-wheel.eval-wheel {
   height: 180px;
 }
@@ -712,6 +708,48 @@ Calendar Controls & Collapsible Grid
 }
 
 
+/*  WHEEL PICKER */
+
+
+
+/* Clean inline wheel for each active weekday on Client Info */
+.inline-day-wheel {
+  height: 108px; /* Shows 3 rows (36px each): previous, active, next */
+  width: 92px;
+  margin: 0;
+}
+
+.inline-day-wheel .wheel-col {
+  padding: 36px 0; /* (108px - 36px) / 2 */
+}
+
+.inline-day-wheel .wheel-highlight {
+  left: 0;
+  right: 0;
+  height: 36px;
+  background: var(--bg-soft);
+  border-radius: 8px;
+}
+
+.inline-day-wheel .wheel-item {
+  font-size: 0.92rem;
+  color: var(--muted);
+  transition: color 0.12s ease, font-size 0.12s ease;
+}
+
+.inline-day-wheel .wheel-item.active-slot {
+  color: var(--text);
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+
+
+
+
+
+
+
 
 /* iOS Scroll-Snap Wheel Picker */
 .ios-wheel {
@@ -921,6 +959,66 @@ Calendar Controls & Collapsible Grid
 /*                 FECHAMENTO                */
 /* ==========================================*/
 
+#view-fechamento {
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#view-fechamento.active {
+  display: flex;
+}
+
+.fechamento-top-fixed {
+  flex-shrink: 0;
+  padding: 16px 16px 8px;
+  background-color: var(--bg);
+}
+
+.fechamento-filter-stage {
+  height: 120px; /* Fixed height prevents BALANÇO from jumping */
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Mês: aligned under the left 1/3 ("Mês" button) */
+.filter-panel.mes.active {
+  display: block;
+  width: 33.33%;
+  margin-right: auto;
+}
+
+/* Ano: aligned under the center 1/3 ("Ano" button) */
+.filter-panel.ano.active {
+  display: flex;
+  justify-content: center;
+  width: 33.33%;
+  margin-inline: auto;
+}
+
+/* Datas: aligned under the right side ("Datas" button) */
+.filter-panel.range.active {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.filter-panel.range .range-lbl {
+  margin-bottom: 0;
+}
+
+.fechamento-scroll-area {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: 4px 16px 20px;
+}
+
+
 .segmented-control {
   display: flex;
   border: 1px solid var(--border);
@@ -947,19 +1045,6 @@ Calendar Controls & Collapsible Grid
 
 .filter-panel {
   display: none;
-}
-
-.filter-panel.mes.active {
-  display: block;
-  width: 33%;
-}
-.filter-panel.ano.active{
-  display: flex;
-}
-.filter-panel.range.active{
-  display: flex;
-  flex-direction: column;
-  align-items: end;
 }
 
 .range-lbl
@@ -1046,7 +1131,7 @@ label[for="range"] {
   display: flex;
   flex-direction: column;
   border: 1px solid #d0d0d0;
-  width: 90%;
+  width: 50%;
   margin-bottom: 20px;
 }
 
@@ -1056,7 +1141,7 @@ label[for="range"] {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding-inline: 16%;
+  padding-inline: 10%;
   padding-bottom: 8px;
   width: 100%;
   font-size: var(--fnt2);
@@ -1342,92 +1427,8 @@ BOTTOM NAV
   color: oklch(from var(--cor2) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
 }
 
-.time-wheel-card 
-{
-  background: rgba(0, 0, 0, 0.3);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 22px;
-  width: 160px;
-  box-shadow:
-    0 20px 45px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
 
-.ios-wheel.popup-time-wheel {
-  position: relative;
-  height: 180px;
-  width: 100%;
-  max-width: 160px;
-  border-radius: 14px;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.35) 26%,
-    rgba(255, 255, 255, 0.85) 50%,
-    rgba(255, 255, 255, 0.35) 74%,
-    rgba(255, 255, 255, 0.2) 100%
-  );
-  box-shadow:
-    inset 0 12px 14px -10px rgba(0, 0, 0, 0.35),
-    inset 0 -12px 14px -10px rgba(0, 0, 0, 0.35),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.06);
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.45) 18%,
-    black 36%,
-    black 64%,
-    rgba(0, 0, 0, 0.45) 82%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.45) 18%,
-    black 36%,
-    black 64%,
-    rgba(0, 0, 0, 0.45) 82%,
-    transparent 100%
-  );
-}
-
-/* Center selection lens */
-.ios-wheel.popup-time-wheel .wheel-highlight {
-  left: 0;
-  right: 0;
-  height: 36px;
-  background: linear-gradient(
-    to right,
-    var(--nav) 0%,    /* Darker gray on the far left */
-    var(--border) 50%,   /* Bright white highlight in the center */
-    var(--nav) 100%   /* Darker gray on the far right */
-  );
-
-  border-top: 1px solid var(--muted);
-  border-bottom: 2px solid var(--bg);
-  border-radius: 0;
-  /*box-shadow: 10px 2px 6px rgba(0, 0, 0, 0.06);*/
-}
-
-.ios-wheel.popup-time-wheel .wheel-item {
-  font-size: var(--fnt1);
-  color: var(--text);
-}
-
-.ios-wheel.popup-time-wheel .wheel-col {
-  padding: 72px 0; /* (180px - 36px) / 2 = 72px */
-}
-
-/*
-=================================================================
-CLIENTS INFO PHONE PICKER
-=================================================================
-*/
+/*==========CLIENTS INFO PHONE PICKER ===*/
 
 .phone-row-wrap {
   position: relative;

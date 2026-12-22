@@ -164,10 +164,18 @@ function syncFechamentoDefaults()
   state.fechamentoYear = curYear;
   state.fechamentoMonth = curMonth;
 
-  document.getElementById('fechamento-start-date').value = formatDateISO(now);
-  document.getElementById('fechamento-end-date').value = formatDateISO(lastDay);
+  const startInput = document.getElementById('fechamento-start-date');
+  const endInput = document.getElementById('fechamento-end-date');
+  const startISO = formatDateISO(now);
+  const endISO = formatDateISO(lastDay);
 
-  const years = Array.from({ length: 7 }, (_, i) => 2024 + i);
+  startInput.value = startISO;
+  startInput.max = endISO;
+
+  endInput.value = endISO;
+  endInput.min = startISO;
+
+  const years = WHEEL_ANOS;
   setWheelValue(document.getElementById('fechamento-month-col'), MONTH_SHORT, MONTH_SHORT[curMonth]);
   setWheelValue(document.getElementById('fechamento-year-col'), years, curYear);
 }
@@ -623,6 +631,13 @@ function setupAvulsaControls()
     }
   });
   
+  timeCol.addEventListener('scroll', () => {
+  highlightCenterWheelItem(timeCol, getWheelValue(timeCol, WHEEL_TIMES));
+});
+priceCol.addEventListener('scroll', () => {
+  highlightCenterWheelItem(priceCol, String(getWheelValue(priceCol, WHEEL_PRICES)));
+});
+
   document.getElementById('btn-cancel-avulsa').addEventListener('click', () => showView('view-agenda'));
 
   document.getElementById('btn-save-avulsa').addEventListener('click', async () =>
@@ -871,30 +886,51 @@ function openInfoScreen(clientId = null, returnView = 'view-clientes')
     return `
       <div class="schedule-day-row" data-day="${day}" data-time="${displayTime}">
         <button type="button" class="day-pill-btn ${activeTime ? 'active' : ''}">${day}</button>
-        <button type="button" class="day-time-badge ${activeTime ? '' : 'hidden'}">${displayTime}</button>
+        <div class="ios-wheel inline-day-wheel ${activeTime ? '' : 'hidden'}">
+          <div class="wheel-highlight"></div>
+          <div class="wheel-col"></div>
+        </div>
       </div>
     `;
   }).join('');
 
   box.querySelectorAll('.schedule-day-row').forEach(row => {
     const dayBtn = row.querySelector('.day-pill-btn');
-    const timeBadge = row.querySelector('.day-time-badge');
+    const wheelWrap = row.querySelector('.inline-day-wheel');
+    const wheelCol = row.querySelector('.wheel-col');
 
-    // Tapping SEG turns the day on (and opens the wheel) or turns it off
+    buildWheel(wheelCol, WHEEL_TIMES);
+
+    // Sync row.dataset.time and center highlight as the user scrolls directly on the row
+    wheelCol.addEventListener('scroll', () => {
+      const picked = getWheelValue(wheelCol, WHEEL_TIMES);
+      row.dataset.time = picked;
+      highlightCenterWheelItem(wheelCol, picked);
+    });
+
+    // Position the wheel initially if this day is already active
+    if (!wheelWrap.classList.contains('hidden')) {
+      requestAnimationFrame(() => {
+        const initialTime = row.dataset.time || '12:00';
+        setWheelValue(wheelCol, WHEEL_TIMES, initialTime);
+        highlightCenterWheelItem(wheelCol, initialTime);
+      });
+    }
+
+    // Tapping SEG toggles the inline wheel visibility
     dayBtn.addEventListener('click', () => {
       const isNowActive = dayBtn.classList.toggle('active');
-      timeBadge.classList.toggle('hidden', !isNowActive);
+      wheelWrap.classList.toggle('hidden', !isNowActive);
       if (isNowActive) {
-        openDayTimeWheel(row);
+        requestAnimationFrame(() => {
+          const currentTime = row.dataset.time || '12:00';
+          setWheelValue(wheelCol, WHEEL_TIMES, currentTime);
+          highlightCenterWheelItem(wheelCol, currentTime);
+        });
       }
     });
-
-    // Tapping the time badge (e.g. 12:00) re-opens the wheel to adjust the hour
-    timeBadge.addEventListener('click', () => {
-      openDayTimeWheel(row);
-    });
   });
-
+  
   //Dados Opcionais
   state.pendingClientOptionals = 
   {
@@ -938,41 +974,9 @@ function setupClientInfoControls()
     if (!e.target.closest('.phone-row-wrap')) {countryDropdown.classList.add('hidden');}
   });
 
-  // POP-UP TIME PICKER
-  const timeModal = document.getElementById('time-wheel-modal');
-  state.activeScheduleRow = null;
-  const sharedWheelCol = document.getElementById('shared-day-wheel-col');
   
-  buildWheel(sharedWheelCol, WHEEL_TIMES);
-
-  // Update the active row's time live as the wheel rolls
-  sharedWheelCol.addEventListener('scroll', () => {
-    if (!state.activeScheduleRow) return;
-    const picked = getWheelValue(sharedWheelCol, WHEEL_TIMES, 36);
-    state.activeScheduleRow.dataset.time = picked;
-
-    const badge = state.activeScheduleRow.querySelector('.day-time-badge');
-    if (badge) badge.textContent = picked;
-
-    highlightCenterWheelItem(sharedWheelCol, picked);
-  });
-
-  // Tapping outside closes the modal and resets the badge color back to var(--text)
-  timeModal.addEventListener('click', (e) => {
-    if (e.target === timeModal) {
-      if (state.activeScheduleRow) {
-        const badge = state.activeScheduleRow.querySelector('.day-time-badge');
-        if (badge) badge.classList.remove('editing');
-      }
-      timeModal.classList.add('hidden');
-      state.activeScheduleRow = null;
-    }
-  });
-
   // Cancelar: discard changes and close modal
   document.getElementById('btn-cancel-info').addEventListener('click', () => {
-    document.getElementById('time-wheel-modal')?.classList.add('hidden');
-    state.activeScheduleRow = null;
     state.editingClientId = null;
     showView(state.infoReturnView || 'view-clientes');
   });
@@ -983,7 +987,6 @@ function setupClientInfoControls()
     if (!name) return alert('Digite o nome do aluno.');
 
     document.getElementById('time-wheel-modal')?.classList.add('hidden');
-    state.activeScheduleRow = null;
 
     const weekly_schedule = {};
     document.querySelectorAll('.schedule-day-row').forEach(row => {
@@ -1127,28 +1130,6 @@ function setupOpcionaisControls() {
   });
 }
 
-function openDayTimeWheel(row)
-{
-  // Remove highlight from any previously active badge first
-  document.querySelectorAll('.day-time-badge.editing').forEach(b => b.classList.remove('editing'));
-
-  state.activeScheduleRow = row;
-  const dayName = row.dataset.day;
-  const currentTime = row.dataset.time || '12:00';
-
-  const badge = row.querySelector('.day-time-badge');
-  if (badge) badge.classList.add('editing');
-
-  const timeModal = document.getElementById('time-wheel-modal');
-  const sharedWheelCol = document.getElementById('shared-day-wheel-col');
-
-  timeModal.classList.remove('hidden');
-  requestAnimationFrame(() => {
-    setWheelValue(sharedWheelCol, WHEEL_TIMES, currentTime, 36);
-    highlightCenterWheelItem(sharedWheelCol, currentTime);
-  });
-}
-
 function highlightCenterWheelItem(colEl, activeVal)
 {
   colEl.querySelectorAll('.wheel-item').forEach(item => {
@@ -1161,11 +1142,12 @@ function highlightCenterWheelItem(colEl, activeVal)
 // 8. FECHAMENTO & WHATSAPP RECEIPT IMAGE GENERATOR
 // ============================================================================
 
-function setupFechamentoControls()
-{
+function setupFechamentoControls() {
   const monthCol = document.getElementById('fechamento-month-col');
   const yearCol = document.getElementById('fechamento-year-col');
-  const years = Array.from({ length: 15 }, (_, i) => 2024 + i);
+  const startInput = document.getElementById('fechamento-start-date');
+  const endInput = document.getElementById('fechamento-end-date');
+  const years = WHEEL_ANOS;
 
   buildWheel(monthCol, MONTH_SHORT);
   buildWheel(yearCol, years);
@@ -1185,38 +1167,53 @@ function setupFechamentoControls()
     clearTimeout(monthSettleTimer);
     monthSettleTimer = setTimeout(syncFechamentoMonthWheel, 90);
   });
-  
+
   monthCol.addEventListener('scrollend', syncFechamentoMonthWheel);
 
-  yearCol.addEventListener('scroll', () =>
-  {
+  yearCol.addEventListener('scroll', () => {
     state.fechamentoYear = getWheelValue(yearCol, years);
     renderFechamento();
   });
 
-  document.querySelectorAll('.seg-btn').forEach(btn =>
-  {
-    btn.addEventListener('click', () =>
-    {
-      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.fechamentoMode = btn.dataset.mode;
-      document.querySelectorAll('.filter-panel').forEach(p => p.classList.remove('active'));
-      document.getElementById(`filter-${state.fechamentoMode}`).classList.add('active');
+  const fechamentoSegBtns = document.querySelectorAll('#view-fechamento .seg-btn');
 
+  fechamentoSegBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      fechamentoSegBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.fechamentoMode = btn.dataset.mode || 'mes';
+
+      document.querySelectorAll('#view-fechamento .filter-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`filter-${state.fechamentoMode}`)?.classList.add('active');
+
+      // 1. Reset state & inputs to current month/year/dates and render immediately
       syncFechamentoDefaults();
-      requestAnimationFrame(() =>
-      {
-        setWheelValue(monthCol, MONTH_SHORT, MONTH_SHORT[state.fechamentoMonth]);
-        setWheelValue(yearCol, years, state.fechamentoYear);
-        renderFechamento();
+      renderFechamento();
+
+      // 2. Align wheel scroll positions visually after the panel becomes visible
+      requestAnimationFrame(() => {
+        const defaultMonth = MONTH_SHORT[state.fechamentoMonth];
+        const defaultYear = state.fechamentoYear;
+
+        setWheelValue(monthCol, MONTH_SHORT, defaultMonth);
+        setWheelValue(yearCol, years, defaultYear);
+        highlightCenterWheelItem(monthCol, defaultMonth);
+        highlightCenterWheelItem(yearCol, String(defaultYear));
       });
     });
   });
 
-  document.getElementById('fechamento-start-date').addEventListener('change', renderFechamento);
-  document.getElementById('fechamento-end-date').addEventListener('change', renderFechamento);
+  startInput.addEventListener('change', () => {
+    endInput.min = startInput.value || '';
+    renderFechamento();
+  });
+
+  endInput.addEventListener('change', () => {
+    startInput.max = endInput.value || '';
+    renderFechamento();
+  });
 }
+
 
 function matchesFilterDate(dateStr)
 {
@@ -1733,21 +1730,31 @@ function syncColorsToCSS() {
   applyTopBarSafeArea(state.settings.cor1);
 }
 
-function getPeriodo()
-{
-  let periodo = state.fechamentoMode;
-  if (periodo === "mes")
-  {
-    let n = Number(state.fechamentoMonth + 1);
-    return WHEEL_MESES[n];
+function getPeriodo() {
+  const mode = (state.fechamentoMode || 'mes').toLowerCase();
 
+  if (mode === 'mes') {
+    const n = Number(state.fechamentoMonth) + 1;
+    return WHEEL_MESES[n] || MONTH_SHORT[state.fechamentoMonth] || '';
   }
-  else if (periodo == "ano") {return state.fechamentoYear;}
-  else
-  {
-    return state.expandedFechamentoKeys.values();
+
+  if (mode === 'ano') {
+    return String(state.fechamentoYear);
   }
+
+  if (mode === 'range') {
+    const start = document.getElementById('fechamento-start-date').value;
+    const end = document.getElementById('fechamento-end-date').value;
+
+    if (start && end) return `${formatDateBR(start)} - ${formatDateBR(end)}`;
+    if (start) return `A partir de ${formatDateBR(start)}`;
+    if (end) return `Até ${formatDateBR(end)}`;
+  }
+
+  return '';
 }
+
+
 
 //AVALIACOES
 function formatCommaDecimal(num, decimals = 1) {

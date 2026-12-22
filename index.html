@@ -53,44 +53,45 @@
     </div>
 
     <!-- =========== FECHAMENTO -->
-    <div id="view-fechamento" class="view">
-      <div class="main-content scroll-pad">
-        <!-- Segmented Control -->
-        <div class="segmented-control">
-          <button class="seg-btn active" data-mode="mes">Mês</button>
-          <button class="seg-btn" data-mode="ano">Ano</button>
-          <button class="seg-btn" data-mode="datas">Datas</button>
-        </div>
-        <!-- Mes -->
-        <div id="filter-mes" class="filter-panel mes active">
-          <div class="ios-wheel single-wheel">
-            <div class="wheel-highlight"></div>
-            <div class="wheel-col" id="fechamento-month-col"></div>
-          </div>
-        </div>
-        <!-- Ano -->
-        <div id="filter-ano" class="filter-panel ano">
-          <div class="ios-wheel single-wheel">
-            <div class="wheel-highlight"></div>
-            <div class="wheel-col" id="fechamento-year-col"></div>
-          </div>
-        </div>
-        <!-- Range -->
-        <div id="filter-datas" class="filter-panel range">
-          <div class="range-lbl"> 
-            <label for="range">⇤</label>
-            <input type="date" id="fechamento-start-date" />  
-          </div>
-          <div class="range-lbl"> 
-            <label for="range">⇥</label>
-            <input type="date" id="fechamento-end-date" />
-          </div>
+    <section id="view-fechamento" class="view" aria-label="Fechamento">
+      <div class="fechamento-top-fixed">
+        <div class="segmented-control" role="group" aria-label="Filtro de período">
+          <button type="button" class="seg-btn active" data-mode="mes">Mês</button>
+          <button type="button" class="seg-btn" data-mode="ano">Ano</button>
+          <button type="button" class="seg-btn" data-mode="range">Datas</button>
         </div>
 
-        <!-- Client Billing Accordions -->
-        <div id="fechamento-list" class="fechamento-list"></div>
+        <div class="fechamento-filter-stage">
+          <div id="filter-mes" class="filter-panel mes active">
+            <div class="ios-wheel single-wheel">
+              <div class="wheel-highlight"></div>
+              <div class="wheel-col" id="fechamento-month-col"></div>
+            </div>
+          </div>
+
+          <div id="filter-ano" class="filter-panel ano">
+            <div class="ios-wheel single-wheel">
+              <div class="wheel-highlight"></div>
+              <div class="wheel-col" id="fechamento-year-col"></div>
+            </div>
+          </div>
+
+          <div id="filter-range" class="filter-panel range">
+            <div class="range-lbl">
+              <label for="fechamento-start-date">⇤</label>
+              <input type="date" id="fechamento-start-date">
+            </div>
+            <div class="range-lbl">
+              <label for="fechamento-end-date">⇥</label>
+              <input type="date" id="fechamento-end-date">
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+      <div class="scroll-pad fechamento-scroll-area" id="fechamento-list"></div>
+    </section>
+    <!-- Client Billing Accordions -->
+    <div id="fechamento-list" class="fechamento-list"></div>
 
     <!-- =========== AJUSTES -->
     <div id="view-ajustes" class="view">
