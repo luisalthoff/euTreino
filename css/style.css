@@ -116,7 +116,7 @@ body:has(.modal-view.active) .app-shell {
   margin: auto;
   inline-size: calc(100% - 28px);
   max-inline-size: 440px;
-  block-size: 60dvh;
+  block-size: fit-content;
   max-block-size: 74dvh;
   z-index: 150;
   background-color: var(--bg);
@@ -175,7 +175,7 @@ body:has(.modal-view.active) .app-shell {
 }
 
 .modal-body{
-  padding: 20px;
+  padding: 34px 20px;
 }
 
 .banner-overlay {
@@ -1074,7 +1074,6 @@ label[for="range"] {
   text-align: right;
   font-size: 0.95rem;
   color: var(--cor2);
-  
   outline: none;
 }
 
