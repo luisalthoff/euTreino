@@ -58,8 +58,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
   background-color: var(--cor1);
-  padding-block-start: calc(0.75rem + env(safe-area-inset-top));
-  padding-block-end: 0.75rem;
+  padding-block-start: calc(0.25rem + env(safe-area-inset-top));
+  padding-block-end: 0.25rem;
   padding-inline: 1rem;
   z-index: 10;
 }
