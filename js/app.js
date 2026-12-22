@@ -2081,27 +2081,15 @@ async function checkAppVersion() {
 // Start App
 initApp();
 
+// Start App
+initApp();
+
+// Register Service Worker for automatic PWA updates & offline support
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.addEventListener('message', (e) => {
-    if (e.data?.type === 'APP_VERSION') {
-      const label = document.getElementById('app-version-label');
-      if (label) label.textContent = e.data.version.replace('euTreino-', '');
-    }
-  });
-
-  navigator.serviceWorker.register('./sw.js').then((reg) => {
-    const askVersion = () => {
-      const worker = reg.active || navigator.serviceWorker.controller;
-      if (worker) worker.postMessage('GET_VERSION');
-    };
-
-    askVersion();
-    navigator.serviceWorker.ready.then(askVersion);
-
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         reg.update();
-        askVersion();
       }
     });
 

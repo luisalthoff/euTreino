@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'euTreino-';
-const CACHE_NAME = 'euTreino-v2.5';
+const CACHE_NAME = 'euTreino-v2.6';
 const ASSETS = [
   "./",
   "index.html",
@@ -19,9 +19,8 @@ const ASSETS = [
   "img/foto.png",
   "img/i192.png",
   "img/i512.png",
-  "img/imgBWAvulsa.png",
-  "img/imgBWAjuda.png",
-  "img/imgBWOpcionais.jpg",
+  "img/imgBWAvulsa.jpg",
+  "img/imgBWOpcionais.jpeg",
   "img/imgBWAvaliacoes1.jpg",
   "img/imgBWAvaliacoes2.jpg"
 ];
@@ -50,8 +49,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (e.request.url.includes('supabase.co')) return;
+  if (e.request.url.endsWith('sw.js')) return; // Never serve sw.js from cache
 
-  // Bypass Safari's HTTP disk cache when online, fall back to SW cache offline
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
@@ -64,6 +63,7 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(e.request))
   );
 });
+
 
 self.addEventListener('message', (e) => {
   if (e.data === 'GET_VERSION') {
