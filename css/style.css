@@ -297,7 +297,194 @@ body:has(.modal-view.active) .app-shell {
   margin-bottom: 8px;
 }
 
+/* =================================================================
+   OPCIONAIS MODAL
+   ================================================================= */
+.date-pill-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
 
+.date-pill-badge {
+  background-color: var(--cor2);
+  color: oklch(from var(--cor2) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.date-pill-wrap input[type="date"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opt-seg-group {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.opt-seg-group .seg-btn {
+  background-color: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 9px 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.opt-seg-group .seg-btn.active {
+  background-color: var(--cor2);
+  color: oklch(from var(--cor2) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
+}
+
+/* =================================================================
+   AVALIAÇÕES (HISTORY TABLE & 5-COLUMN WHEEL PICKER)
+   ================================================================= */
+
+
+
+/* Swipeable Evaluation History Rows */
+.eval-swipe-container {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.eval-swipe-container:last-child {
+  border-bottom: none;
+}
+
+.eval-delete-action {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 80px;
+  background-color: var(--red);
+  color: var(--bg);
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.eval-table-row {
+  position: relative;
+  z-index: 2;
+  background-color: var(--bg);
+  padding: 12px 0;
+  font-size: 0.85rem;
+  color: var(--text);
+  transition: transform 0.22s ease;
+  touch-action: pan-y;
+}
+
+
+
+
+.eval-table-header,
+.eval-table-row {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1.1fr 1.1fr 0.95fr;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.eval-table-header {
+  background-color: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 10px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--cor3);
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.eval-table-body {
+  padding: 4px 10px 16px !important;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.eval-table-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.eval-table-row:last-child {
+  border-bottom: none;
+}
+
+.eval-wheels-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 6px 8px;
+  background-color: var(--bg);
+}
+
+.eval-wheels-headers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--cor2);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.eval-wheels-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+}
+
+.eval-wheels-grid .wheel-highlight {
+  left: 4px;
+  right: 4px;
+}
+
+
+
+/*===========================================*/
+
+.ios-wheel.eval-wheel {
+  height: 180px;
+}
+
+.ios-wheel.eval-wheel .wheel-col {
+  padding: 72px 0; /* (180px - 36px) / 2 */
+}
+
+.ios-wheel.eval-wheel .wheel-item {
+  font-size: 0.95rem;
+  color: var(--muted);
+  transition: color 0.12s ease, font-size 0.12s ease;
+}
+
+.ios-wheel.eval-wheel .wheel-item.active-slot {
+  color: var(--text);
+  font-size: 1.12rem;
+  font-weight: 600;
+}
 
 
 
@@ -442,7 +629,6 @@ Calendar Controls & Collapsible Grid
   display: none; /* Chrome, Safari, and Opera */
 }
 
-/*======= DESLOCAR PILL PARA HORARIO CORRETO */
 .timeline-canvas {
   position: relative;
   width: 100%;
@@ -471,7 +657,6 @@ Calendar Controls & Collapsible Grid
   border-top: 1px solid var(--border);
 }
 
-/* Horizontal row for all clients scheduled at the exact same minute */
 .session-cluster {
   position: absolute;
   left: 54px;

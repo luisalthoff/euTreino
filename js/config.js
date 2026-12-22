@@ -71,3 +71,7 @@ const WHEEL_PRICES = Array.from({ length: 161 }, (_, i) => i * 5);
 const WHEEL_ANOS = ["2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032", "2033", "2034", "2035"];
 const WHEEL_MESES = ["", "JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
 
+const EVAL_HEIGHTS = Array.from({ length: 101 }, (_, i) => +(1.30 + i * 0.01).toFixed(2)); // 1.30 -> 2.30 m
+const EVAL_WEIGHTS = Array.from({ length: 1701 }, (_, i) => +(30.0 + i * 0.1).toFixed(1)); // 30.0 -> 200.0 kg
+const EVAL_MASS    = Array.from({ length: 1501 }, (_, i) => +(1.0 + i * 0.1).toFixed(1));  // 1.0 -> 151.0 kg
+const EVAL_PCT     = Array.from({ length: 651 }, (_, i) => +(3.0 + i * 0.1).toFixed(1));   // 3.0 -> 68.0 %

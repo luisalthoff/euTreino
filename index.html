@@ -255,8 +255,128 @@
       </div>
 
       <div id="info-weekdays-box" class="weekdays-schedule-card"></div>
+      <button type="button" id="btn-open-opcionais" class="settings-row clickable" style="margin-top: 12px;">
+        <span>Dados Opcionais</span>
+        <span style="color: var(--cor2); font-weight: 600;">&gt;</span>
+      </button>
+
+      <button type="button" id="btn-open-avaliacoes" class="settings-row clickable">
+        <span>Avaliações</span>
+        <span style="color: var(--cor2); font-weight: 600;">&gt;</span>
+      </button>
     </div>
   </div>
+  <!-- ============= DADOS OPCIONAIS (MODAL) -->
+  <section id="view-opcionais" class="view modal-view" aria-label="Opcionais do Cliente">
+    <header class="top-bar">
+      <button type="button" id="btn-cancel-opcionais" class="text-btn">Cancelar</button>
+      <h1></h1>
+      <button type="button" id="btn-save-opcionais" class="text-btn">Salvar</button>
+    </header>
+    <div class="avulsa-banner">
+      <img src="img/imgBWOpcionais.jpeg" alt="Opcionais">
+      <div class="banner-overlay">
+        <h2>Opcionais</h2>
+      </div>
+    </div>
+    <div class="avulsa-body">
+      <input type="email" id="opt-email" class="form-input" placeholder="e-mail" autocomplete="email">
+
+      <div class="form-row-split">
+        <span>Data de Nascimento</span>
+        <label class="date-pill-wrap">
+          <span id="opt-dob-display" class="date-pill-badge">01/01/00</span>
+          <input type="date" id="opt-dob-input">
+        </label>
+      </div>
+      <div class="segmented-control opt-seg-group" id="opt-gender-group" role="group" aria-label="Gênero">
+        <button type="button" class="seg-btn active" data-val="Feminino">Feminino</button>
+        <button type="button" class="seg-btn" data-val="Masculino">Masculino</button>
+        <button type="button" class="seg-btn" data-val="Outros">Outros</button>
+      </div>
+      <div class="segmented-control opt-seg-group" id="opt-plan-group" role="group" aria-label="Plano">
+        <button type="button" class="seg-btn active" data-val="Mensal">Mensal</button>
+        <button type="button" class="seg-btn" data-val="Semestral">Semestral</button>
+        <button type="button" class="seg-btn" data-val="Anual">Anual</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============= HISTORICO AVALIACOES (MODAL) -->
+  <section id="view-avaliacoes" class="view modal-view" aria-label="Histórico de Avaliações">
+    <header class="top-bar">
+      <button type="button" id="btn-back-avaliacoes" class="icon-chevron-back" aria-label="Voltar">&lt;</button>
+      <h1>Avaliações</h1>
+      <button type="button" id="btn-new-avaliacao" class="icon-btn" aria-label="Nova Avaliação">
+        <span class="header-mask-icon icon-add" style="display:inline-block;"></span>
+      </button>
+    </header>
+
+    <div class="avulsa-banner">
+      <img src="img/imgBWAvaliacoes1.jpg" alt="Resultados">
+      <div class="banner-overlay">
+        <h2>Resultados</h2>
+      </div>
+    </div>
+
+    <div class="eval-table-header">
+      <span>DATA</span>
+      <span>ALTURA</span>
+      <span>PESO</span>
+      <span>MASSA<br>MAGRA</span>
+      <span>MASSA<br>GORDA</span>
+      <span>%<br>GORD</span>
+    </div>
+
+    <div class="scroll-pad eval-table-body" id="avaliacoes-list"></div>
+  </section>
+
+  <!-- ============= NOVA AVALIACAO (MODAL) -->
+  <section id="view-avaliacao-add" class="view modal-view" aria-label="Nova Avaliação">
+    <header class="top-bar">
+      <button type="button" id="btn-cancel-avaliacao" class="text-btn">Cancelar</button>
+      <h1></h1>
+      <button type="button" id="btn-save-avaliacao" class="text-btn">Salvar</button>
+    </header>
+
+    <div class="avulsa-banner">
+      <img src="img/imgBWAvaliacoes2.jpg" alt="Avaliações">
+      <div class="banner-overlay">
+        <h2>Avaliações</h2>
+      </div>
+    </div>
+
+    <div class="avulsa-body">
+      <div class="form-row-split">
+        <span>Avaliação conduzida em:</span>
+        <label class="date-pill-wrap">
+          <span id="eval-date-display" class="date-pill-badge">22/12/26</span>
+          <input type="date" id="eval-date-input">
+        </label>
+      </div>
+
+      <div class="eval-wheels-card">
+        <div class="eval-wheels-headers">
+          <span>ALTURA</span>
+          <span>PESO</span>
+          <span>MASSA<br>MAGRA</span>
+          <span>MASSA<br>GORDA</span>
+          <span>%<br>GORD</span>
+        </div>
+
+        <div class="eval-wheels-grid">
+          <div class="wheel-highlight"></div>
+          <div class="ios-wheel eval-wheel"><div class="wheel-col" id="eval-col-height"></div></div>
+          <div class="ios-wheel eval-wheel"><div class="wheel-col" id="eval-col-weight"></div></div>
+          <div class="ios-wheel eval-wheel"><div class="wheel-col" id="eval-col-lean"></div></div>
+          <div class="ios-wheel eval-wheel"><div class="wheel-col" id="eval-col-fat"></div></div>
+          <div class="ios-wheel eval-wheel"><div class="wheel-col" id="eval-col-pct"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
   <!-- ============= WHEEL POP-UP (MODAL) -->
   <div id="time-wheel-modal" class="overlay-modal hidden">
     <div class="wheel-modal-stack">

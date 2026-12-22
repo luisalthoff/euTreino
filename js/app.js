@@ -17,6 +17,8 @@ const state =
     birthday_msg: 'Feliz aniversário! 🎉🎂 Tudo de bom hoje e sempre!',
   },
   clients: [],
+  pendingClientOptionals: { email: '', birth_date: null, gender: 'Feminino', plan_type: 'Mensal' },
+  evaluations: [],
   attendanceLogs: [],
   singleClasses: [],
   payments:[],
@@ -46,6 +48,8 @@ async function initApp()
   setupAvulsaControls();
   setupAvulsaDeleteModal();
   setupClientInfoControls();
+  setupOpcionaisControls();
+  setupAvaliacoesControls();
   setupFechamentoControls();
   setupAjustesControls();
   await loadAllData();
@@ -54,12 +58,13 @@ async function initApp()
 
 async function loadAllData() {
   try {
-    const [setRes, cliRes, logRes, sinRes, payRes] = await Promise.all([
+    const [setRes, cliRes, logRes, sinRes, payRes, evalRes] = await Promise.all([
       sb.from('trainer_settings').select('*').eq('id', 1).single(),
       sb.from('clients').select('*').order('created_at', { ascending: true }),
       sb.from('attendance_logs').select('*'),
       sb.from('single_classes').select('*'),
-      sb.from('payments').select('*')
+      sb.from('payments').select('*'),
+      sb.from('client_evaluations').select('*').order('eval_date', { ascending: false })
     ]);
 
     if (setRes.data) state.settings = { ...state.settings, ...setRes.data };
@@ -67,6 +72,7 @@ async function loadAllData() {
     if (logRes.data) state.attendanceLogs = logRes.data;
     if (sinRes.data) state.singleClasses = sinRes.data;
     if (payRes.data) state.payments = payRes.data;
+    if (evalRes.data) state.evaluations = evalRes.data;
   } catch (err) {
     console.warn('Supabase sync note (verify URL/Keys):', err.message);
   }
@@ -852,7 +858,6 @@ function openInfoScreen(clientId = null, returnView = 'view-clientes')
   colorBtn.style.background = state.selectedColor;
   foto.style.background = state.selectedColor;
 
-  // Render weekday toggles + time inputs
   const days = state.settings.show_weekends
     ? ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM']
     : ['SEG', 'TER', 'QUA', 'QUI', 'SEX'];
@@ -889,6 +894,15 @@ function openInfoScreen(clientId = null, returnView = 'view-clientes')
       openDayTimeWheel(row);
     });
   });
+
+  //Dados Opcionais
+  state.pendingClientOptionals = 
+  {
+    email: client?.email || '',
+    birth_date: client?.birth_date || null,
+    gender: client?.gender || 'Feminino',
+    plan_type: client?.plan_type || 'Mensal'
+  };
 
   showView('view-info');
 }
@@ -985,7 +999,8 @@ function setupClientInfoControls()
       phone: document.getElementById('info-phone').value.trim(),
       hourly_rate: Number(document.getElementById('info-rate').value),
       card_color: state.selectedColor,
-      weekly_schedule
+      weekly_schedule,
+      ...state.pendingClientOptionals
     };
 
     const editingId = state.editingClientId;
@@ -1025,6 +1040,91 @@ function setupClientInfoControls()
   });
 
   
+}
+
+function formatShortDateBR(isoDate) {
+  if (!isoDate) return '01/01/00';
+  const [y, m, d] = isoDate.split('-');
+  return `${d}/${m}/${y.slice(-2)}`;
+}
+
+function setSegmentedGroupValue(groupId, val) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.val === val);
+  });
+}
+
+function getSegmentedGroupValue(groupId, fallback) {
+  const active = document.querySelector(`#${groupId} .seg-btn.active`);
+  return active ? active.dataset.val : fallback;
+}
+
+function setupOpcionaisControls() {
+  const dobInput = document.getElementById('opt-dob-input');
+  const dobDisplay = document.getElementById('opt-dob-display');
+
+  dobInput.addEventListener('change', () => {
+    dobDisplay.textContent = formatShortDateBR(dobInput.value);
+  });
+
+  document.querySelectorAll('.opt-seg-group').forEach(group => {
+    group.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  });
+
+  document.getElementById('btn-open-opcionais').addEventListener('click', () => {
+    const opt = state.pendingClientOptionals;
+    document.getElementById('opt-email').value = opt.email || '';
+    dobInput.value = opt.birth_date || '';
+    dobDisplay.textContent = formatShortDateBR(opt.birth_date);
+
+    setSegmentedGroupValue('opt-gender-group', opt.gender || 'Feminino');
+    setSegmentedGroupValue('opt-plan-group', opt.plan_type || 'Mensal');
+
+    showView('view-opcionais');
+  });
+
+  document.getElementById('btn-cancel-opcionais').addEventListener('click', () => {
+    showView('view-info');
+  });
+
+  document.getElementById('btn-save-opcionais').addEventListener('click', async () => {
+    const updatedOptionals = {
+      email: document.getElementById('opt-email').value.trim() || null,
+      birth_date: dobInput.value || null,
+      gender: getSegmentedGroupValue('opt-gender-group', 'Feminino'),
+      plan_type: getSegmentedGroupValue('opt-plan-group', 'Mensal')
+    };
+
+    state.pendingClientOptionals = updatedOptionals;
+
+    // If editing an existing client, persist to Supabase immediately
+    if (state.editingClientId) {
+      const idx = state.clients.findIndex(c => c.id === state.editingClientId);
+      const prevClient = idx >= 0 ? structuredClone(state.clients[idx]) : null;
+      if (idx >= 0) state.clients[idx] = { ...state.clients[idx], ...updatedOptionals };
+
+      showView('view-info');
+
+      const { error } = await sb
+        .from('clients')
+        .update(updatedOptionals)
+        .eq('id', state.editingClientId);
+
+      if (error) {
+        if (idx >= 0 && prevClient) state.clients[idx] = prevClient;
+        alert('Erro ao salvar dados opcionais. Verifique sua conexão.');
+      }
+    } else {
+      showView('view-info');
+    }
+  });
 }
 
 function openDayTimeWheel(row)
@@ -1648,6 +1748,268 @@ function getPeriodo()
     return state.expandedFechamentoKeys.values();
   }
 }
+
+//AVALIACOES
+function formatCommaDecimal(num, decimals = 1) {
+  return Number(num).toFixed(decimals).replace('.', ',');
+}
+
+function renderAvaliacoesHistory() {
+  const container = document.getElementById('avaliacoes-list');
+  const clientEvals = state.evaluations
+    .filter(ev => ev.client_id === state.editingClientId)
+    .sort((a, b) => b.eval_date.localeCompare(a.eval_date));
+
+  if (!clientEvals.length) {
+    container.innerHTML = `<p style="text-align:center;color:var(--muted);padding:24px 0;">Nenhuma avaliação registrada.</p>`;
+    return;
+  }
+
+  container.innerHTML = clientEvals.map(ev => `
+    <div class="eval-swipe-container" data-id="${ev.id}">
+      <button type="button" class="eval-delete-action" data-id="${ev.id}">Delete</button>
+      <div class="eval-table-row" data-id="${ev.id}">
+        <span>${formatShortDateBR(ev.eval_date)}</span>
+        <span>${formatCommaDecimal(ev.height, 2)}</span>
+        <span>${formatCommaDecimal(ev.weight, 1)}</span>
+        <span>${formatCommaDecimal(ev.lean_mass, 1)}</span>
+        <span>${formatCommaDecimal(ev.fat_mass, 1)}</span>
+        <span>${formatCommaDecimal(ev.fat_pct, 1)}</span>
+      </div>
+    </div>
+  `).join('');
+
+  let openRow = null;
+
+  container.querySelectorAll('.eval-table-row').forEach(row => {
+    let startX = 0;
+    let startY = 0;
+    let currentOffset = 0;
+    let isSwiping = false;
+
+    row.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      isSwiping = false;
+      row.style.transition = 'none';
+
+      if (openRow && openRow !== row) {
+        openRow.style.transition = 'transform 0.22s ease';
+        openRow.style.transform = 'translateX(0px)';
+        openRow.dataset.open = 'false';
+        openRow = null;
+      }
+    }, { passive: true });
+
+    row.addEventListener('touchmove', (e) => {
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+
+      if (!isSwiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        isSwiping = true;
+      }
+      if (!isSwiping) return;
+
+      const base = row.dataset.open === 'true' ? -80 : 0;
+      currentOffset = Math.max(-88, Math.min(0, base + dx));
+      row.style.transform = `translateX(${currentOffset}px)`;
+    }, { passive: true });
+
+    row.addEventListener('touchend', () => {
+      row.style.transition = 'transform 0.22s ease';
+      if (isSwiping) {
+        if (currentOffset < -40) {
+          row.style.transform = 'translateX(-80px)';
+          row.dataset.open = 'true';
+          openRow = row;
+        } else {
+          row.style.transform = 'translateX(0px)';
+          row.dataset.open = 'false';
+          if (openRow === row) openRow = null;
+        }
+      }
+    });
+
+    row.addEventListener('click', () => {
+      if (row.dataset.open === 'true') {
+        row.style.transform = 'translateX(0px)';
+        row.dataset.open = 'false';
+        openRow = null;
+      }
+    });
+  });
+
+  container.querySelectorAll('.eval-delete-action').forEach(delBtn => {
+    delBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const id = delBtn.dataset.id;
+      const previousEvals = [...state.evaluations];
+
+      state.evaluations = state.evaluations.filter(ev => ev.id !== id);
+      renderAvaliacoesHistory();
+
+      // Skip Supabase call if it's still an unsynced temporary ID
+      if (String(id).startsWith('temp_')) return;
+
+      const { error } = await sb.from('client_evaluations').delete().eq('id', id);
+      if (error) {
+        state.evaluations = previousEvals;
+        renderAvaliacoesHistory();
+        alert('Erro ao excluir avaliação. Verifique sua conexão.');
+      }
+    });
+  });
+}
+
+function setupAvaliacoesControls() {
+  const colHeight = document.getElementById('eval-col-height');
+  const colWeight = document.getElementById('eval-col-weight');
+  const colLean   = document.getElementById('eval-col-lean');
+  const colFat    = document.getElementById('eval-col-fat');
+  const colPct    = document.getElementById('eval-col-pct');
+
+  buildWheel(colHeight, EVAL_HEIGHTS, v => formatCommaDecimal(v, 2));
+  buildWheel(colWeight, EVAL_WEIGHTS, v => formatCommaDecimal(v, 1));
+  buildWheel(colLean,   EVAL_MASS,    v => formatCommaDecimal(v, 1));
+  buildWheel(colFat,    EVAL_MASS,    v => formatCommaDecimal(v, 1));
+  buildWheel(colPct,    EVAL_PCT,     v => formatCommaDecimal(v, 1));
+
+
+
+  let isAutoSyncingPct = false;
+  let autoSyncTimer = null;
+
+  function suggestFatPercentage() {
+    const w = getWheelValue(colWeight, EVAL_WEIGHTS);
+    const f = getWheelValue(colFat, EVAL_MASS);
+    if (!w || w <= 0) return;
+
+    const rawPct = +((f / w) * 100).toFixed(1);
+    const clampedPct = Math.min(68.0, Math.max(3.0, rawPct));
+
+    isAutoSyncingPct = true;
+    clearTimeout(autoSyncTimer);
+    setWheelValue(colPct, EVAL_PCT, clampedPct);
+    highlightCenterWheelItem(colPct, String(clampedPct));
+    autoSyncTimer = setTimeout(() => {
+      isAutoSyncingPct = false;
+    }, 120);
+  }
+
+  const wheelPairs = [
+    [colHeight, EVAL_HEIGHTS, false],
+    [colWeight, EVAL_WEIGHTS, true],
+    [colLean,   EVAL_MASS,    false],
+    [colFat,    EVAL_MASS,    true],
+    [colPct,    EVAL_PCT,     false]
+  ];
+
+  wheelPairs.forEach(([col, items, triggersPctSuggestion]) => {
+    col.addEventListener('scroll', () => {
+      const val = getWheelValue(col, items);
+      highlightCenterWheelItem(col, String(val));
+
+      if (triggersPctSuggestion && !isAutoSyncingPct) {
+        suggestFatPercentage();
+      }
+    });
+  });
+
+  // Date picker pill sync
+  const dateInput = document.getElementById('eval-date-input');
+  const dateDisplay = document.getElementById('eval-date-display');
+  dateInput.addEventListener('change', () => {
+    dateDisplay.textContent = formatShortDateBR(dateInput.value);
+  });
+
+  // Open History modal from #view-info
+  document.getElementById('btn-open-avaliacoes').addEventListener('click', () => {
+    if (!state.editingClientId) {
+      alert('Salve o aluno primeiro para registrar avaliações.');
+      return;
+    }
+    renderAvaliacoesHistory();
+    showView('view-avaliacoes');
+  });
+
+  // Back from History to #view-info
+  document.getElementById('btn-back-avaliacoes').addEventListener('click', () => {
+    showView('view-info');
+  });
+
+  // Open 5-column Wheel modal from "+" button
+  document.getElementById('btn-new-avaliacao').addEventListener('click', () => {
+    const todayISO = formatDateISO(new Date());
+    dateInput.value = todayISO;
+    dateDisplay.textContent = formatShortDateBR(todayISO);
+
+    // Pre-fill wheels with client's most recent evaluation (or default values)
+    const latest = state.evaluations
+      .filter(ev => ev.client_id === state.editingClientId)
+      .sort((a, b) => b.eval_date.localeCompare(a.eval_date))[0];
+
+    const initH = latest ? Number(latest.height)    : 1.65;
+    const initW = latest ? Number(latest.weight)    : 60.0;
+    const initL = latest ? Number(latest.lean_mass) : 20.0;
+    const initF = latest ? Number(latest.fat_mass)  : 13.0;
+    const initP = latest ? Number(latest.fat_pct)   : 20.0;
+
+    showView('view-avaliacao-add');
+
+    requestAnimationFrame(() => {
+      setWheelValue(colHeight, EVAL_HEIGHTS, initH);
+      setWheelValue(colWeight, EVAL_WEIGHTS, initW);
+      setWheelValue(colLean,   EVAL_MASS,    initL);
+      setWheelValue(colFat,    EVAL_MASS,    initF);
+      setWheelValue(colPct,    EVAL_PCT,     initP);
+
+      highlightCenterWheelItem(colHeight, String(initH));
+      highlightCenterWheelItem(colWeight, String(initW));
+      highlightCenterWheelItem(colLean,   String(initL));
+      highlightCenterWheelItem(colFat,    String(initF));
+      highlightCenterWheelItem(colPct,    String(initP));
+    });
+  });
+
+  // Cancelar returns to History modal
+  document.getElementById('btn-cancel-avaliacao').addEventListener('click', () => {
+    showView('view-avaliacoes');
+  });
+
+  // Salvar inserts record into Supabase and refreshes History modal
+  document.getElementById('btn-save-avaliacao').addEventListener('click', async () => {
+    const tempId = `temp_${crypto.randomUUID()}`;
+    const newEval = {
+      client_id: state.editingClientId,
+      eval_date: dateInput.value || formatDateISO(new Date()),
+      height:    getWheelValue(colHeight, EVAL_HEIGHTS),
+      weight:    getWheelValue(colWeight, EVAL_WEIGHTS),
+      lean_mass: getWheelValue(colLean,   EVAL_MASS),
+      fat_mass:  getWheelValue(colFat,    EVAL_MASS),
+      fat_pct:   getWheelValue(colPct,    EVAL_PCT)
+    };
+
+    state.evaluations.unshift({ id: tempId, ...newEval });
+    renderAvaliacoesHistory();
+    showView('view-avaliacoes');
+
+    const { data, error } = await sb
+      .from('client_evaluations')
+      .insert(newEval)
+      .select()
+      .single();
+
+    if (error) {
+      state.evaluations = state.evaluations.filter(ev => ev.id !== tempId);
+      renderAvaliacoesHistory();
+      alert('Erro ao salvar avaliação. Verifique sua conexão.');
+    } else if (data) {
+      const idx = state.evaluations.findIndex(ev => ev.id === tempId);
+      if (idx >= 0) state.evaluations[idx] = data;
+    }
+  });
+}
+
 
 // Start App
 initApp();
