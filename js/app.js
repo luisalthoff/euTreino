@@ -25,6 +25,7 @@ const state =
   viewMonth: today.getMonth(),
   isCalendarCollapsed: false,
   editingClientId: null,
+  infoReturnView: 'view-clientes',
   selectedColor: getCardColor(),
   fechamentoMode: 'mes',
   fechamentoMonth: today.getMonth(),
@@ -349,6 +350,7 @@ function renderAgendaTimeline()
     sessions.push({
       type: 'single',
       singleId: sc.id,
+      clientId: matchedClient ? matchedClient.id : null,
       name: sc.guest_name,
       color: matchedClient ? matchedClient.card_color : '#00B2E3',
       time: sc.session_time,
@@ -394,13 +396,20 @@ function renderAgendaTimeline()
       const textColor = getContrastColor(sess.color);
       const item = document.createElement('div');
       item.className = 'session-item';
-
       item.innerHTML = `
         <div class="session-pill" style="background:${sess.color}; color:${textColor};">
           <span class="session-name">${sess.name}</span>
         </div>
         <button type="button" class="status-dot-btn" title="Alterar status">${sess.status}</button>
       `;
+
+      const pillEl = item.querySelector('.session-pill');
+     if (pillEl && sess.clientId) {
+        pillEl.style.cursor = 'pointer';
+        pillEl.addEventListener('click', () => {
+          openInfoScreen(sess.clientId, 'view-agenda');
+        });
+      }
 
       const dotBtn = item.querySelector('.status-dot-btn');
       let tapTimer = null;
@@ -813,8 +822,9 @@ function renderClientesList()
 }
 
 
-function openInfoScreen(clientId = null)
+function openInfoScreen(clientId = null, returnView = 'view-clientes') 
 {
+  state.infoReturnView = returnView;
   state.editingClientId = clientId;
   const client = clientId ? state.clients.find(c => c.id === clientId) : null;
   const foto = document.getElementById('info-foto');
@@ -909,7 +919,9 @@ function setupClientInfoControls()
 
   // POP-UP TIME PICKER
   const timeModal = document.getElementById('time-wheel-modal');
+  state.activeScheduleRow = null;
   const sharedWheelCol = document.getElementById('shared-day-wheel-col');
+  
   buildWheel(sharedWheelCol, WHEEL_TIMES);
 
   // Update the active row's time live as the wheel rolls
@@ -945,7 +957,7 @@ function setupClientInfoControls()
       document.getElementById('info-name').value = '';
       document.getElementById('info-phone').value = '';
       state.editingClientId = null;
-      showView('view-clientes');
+      showView(state.infoReturnView || 'view-clientes');
       return;
     }
 
@@ -980,7 +992,7 @@ function setupClientInfoControls()
     }
 
     state.editingClientId = null;
-    showView('view-clientes');
+    showView(state.infoReturnView || 'view-clientes');
     renderAll();
 
     // 2. Sync with Supabase in the background (and rollback on error)

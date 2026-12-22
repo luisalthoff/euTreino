@@ -102,23 +102,99 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   padding-block-end: calc(10px + env(safe-area-inset-bottom));
 }
 
-.modal-view {
+/* ------------- MODALS ---- */
+.modal-view 
+{
   position: fixed;
-  inset: 0;
+  inset-inline: 0;
+  inset-block-end: 0;
+  /* Leave a small gap at the top so the underlying screen peeks behind */
+  inset-block-start: calc(1.25rem + env(safe-area-inset-top));
   max-inline-size: 480px;
   margin-inline: auto;
   z-index: 150;
   background-color: var(--bg);
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+  box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+
+  /* Smooth slide-up animation when .active is added */
+  animation: sheetSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.modal-view::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: -1;
+  pointer-events: none;
+}
+
 
 .modal-view .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   background-color: var(--cor1);
-  padding-block-start: calc(0.75rem + env(safe-area-inset-top));
-  padding-block-end: 0.75rem;
+  padding-block: 0.85rem;
   padding-inline: 1rem;
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+}
+
+.modal-view .main-content,
+.modal-view .avulsa-body {
+  padding-block-end: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.overlay-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-card {
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 20px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+}
+
+.modal-card h3 {
+  margin-bottom: 10px;
+}
+.modal-card textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1px;
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .reset-colors-row 
@@ -909,41 +985,9 @@ input:checked + .slider:before {
   transform: translateX(20px);
 }
 
-.overlay-modal {
-  position: fixed;
-  inset: 0;
-  /*background: rgba(0,0,0,0.8);*/
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
+
 .hidden {
   display: none !important;
-}
-.modal-card {
-  background: var(--bg);
-  border-radius: 14px;
-  padding: 18px;
-  width: 100%;
-  max-width: 380px;
-}
-.modal-card h3 {
-  margin-bottom: 10px;
-}
-.modal-card textarea {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
 }
 .btn-secondary, .btn-primary {
   padding: 8px 16px;
