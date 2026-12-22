@@ -49,6 +49,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   flex-direction: column;
   background-color: var(--bg);
   overflow: hidden;
+  transition: filter 0.22s ease;
 }
 
 #app-header {
@@ -103,59 +104,55 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 }
 
 /* ------------- MODALS ---- */
-.modal-view 
-{
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  /* Leave a small gap at the top so the underlying screen peeks behind */
-  inset-block-start: calc(1.25rem + env(safe-area-inset-top));
-  max-inline-size: 480px;
-  margin-inline: auto;
-  z-index: 150;
-  background-color: var(--bg);
-  border-start-start-radius: 20px;
-  border-start-end-radius: 20px;
-  box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
-
-  /* Smooth slide-up animation when .active is added */
-  animation: sheetSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.modal-view::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: -1;
+body:has(.modal-view.active) .app-shell {
+  filter: blur(6px) brightness(0.75);
+  transition: filter 0.22s ease;
   pointer-events: none;
 }
 
+.modal-view {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: calc(100% - 28px);
+  max-inline-size: 440px;
+  block-size: fit-content;
+  max-block-size: 74dvh;
+  z-index: 150;
+  background-color: var(--bg);
+  border-radius: 20px;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  animation: cardPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-view .top-bar h1 {
+  text-align: center;
+  color: oklch(from var(--cor1) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.modal-view .top-bar .text-btn:first-child {
+  text-align: left;
+}
+
+.modal-view .top-bar .text-btn:last-child {
+  text-align: right;
+}
 
 .modal-view .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   background-color: var(--cor1);
-  padding-block: 0.85rem;
+  padding-block: 0.75rem;
   padding-inline: 1rem;
-  border-start-start-radius: 20px;
-  border-start-end-radius: 20px;
+  /* Rounded corners are handled cleanly by .modal-view's overflow: hidden */
 }
 
-.modal-view .main-content,
-.modal-view .avulsa-body {
-  padding-block-end: calc(1.5rem + env(safe-area-inset-bottom));
-}
-
-@keyframes sheetSlideUp {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
+.modal-view .scroll-pad {
+  padding: 14px 16px 18px;
 }
 
 .overlay-modal {
@@ -197,6 +194,17 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   gap: 10px;
 }
 
+@keyframes cardPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 .reset-colors-row 
 {
   color: var(--cor2);
@@ -209,6 +217,89 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
   color: var(--cor2);
   margin-right: 0.9rem;
 }
+
+/* Aula Avulsa */
+.avulsa-banner {
+  position: relative;
+  height: 215px;
+}
+
+.avulsa-body {
+  padding: 14px 16px 18px;
+}
+
+.avulsa-banner img {
+  width: 100%;
+  object-fit:initial;
+  filter: grayscale(100%) contrast(110%);
+}
+
+.banner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 14px 16px;
+}
+
+.banner-overlay h2 
+{
+  color: var(--border);
+  font-size: 1.15rem;  
+  text-shadow: 
+   1px 1px 0px var(--text);
+}
+
+
+.combo-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px 10px;
+  margin-bottom: 18px;
+}
+.combo-input-wrap input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+  padding: 8px 4px;
+}
+.combo-input-wrap select {
+  border: none;
+  background: transparent;
+  color: var(--cor2);
+  font-size: 1.1rem;
+  
+  outline: none;
+  max-width: 120px;
+}
+
+.dual-wheel-card {
+  display: flex;
+  justify-content: space-around;
+  border-radius: 14px;
+  padding: 0;
+}
+
+.wheel-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 45%;
+  margin-top: 8px;
+}
+
+.wheel-title {
+  font-size: 0.72rem;  
+  color: var(--cor2);
+  margin-bottom: 8px;
+}
+
+
+
+
 
 /* Top Header */
 .icon-avulso {
@@ -436,82 +527,6 @@ Calendar Controls & Collapsible Grid
 }
 
 
-/* Aula Avulsa */
-.avulsa-banner {
-  position: relative;
-  height: 200px;
-}
-
-.avulsa-banner img {
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(100%) contrast(110%);
-}
-
-.banner-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  padding: 14px 16px;
-}
-
-.banner-overlay h2 
-{
-  color: var(--border);
-  font-size: 1.15rem;  
-  text-shadow: 
-   1px 1px 0px var(--text);
-}
-
-.avulsa-body {
-  padding: 18px 16px;
-}
-.combo-input-wrap {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 4px 10px;
-  margin-bottom: 18px;
-}
-.combo-input-wrap input {
-  flex: 1;
-  border: none;
-  outline: none;
-  font-size: 1rem;
-  padding: 8px 4px;
-}
-.combo-input-wrap select {
-  border: none;
-  background: transparent;
-  color: var(--cor2);
-  font-size: 1.1rem;
-  
-  outline: none;
-  max-width: 120px;
-}
-
-.dual-wheel-card {
-  display: flex;
-  justify-content: space-around;
-  border-radius: 14px;
-  padding: 0;
-}
-
-.wheel-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 45%;
-  margin-top: 30px;
-}
-
-.wheel-title {
-  font-size: 0.72rem;  
-  color: var(--cor2);
-  margin-bottom: 8px;
-}
 
 /* iOS Scroll-Snap Wheel Picker */
 .ios-wheel {
@@ -1118,13 +1133,6 @@ BOTTOM NAV
   mask-position: center;
 }
 
-
-
-/* 
-=================================================================
-CLIENTS INFO SHARED POPUP TIME PICKER
-================================================================= 
-*/
 .schedule-day-row {
   display: flex;
   align-items: center;
@@ -1132,6 +1140,7 @@ CLIENTS INFO SHARED POPUP TIME PICKER
   padding: 6px 0;
   min-height: 40px;
 }
+
 
 .day-time-badge {
   background: var(--bg-soft);

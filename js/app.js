@@ -97,13 +97,20 @@ const VIEW_TITLES = {
 };
 
 function showView(viewId) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const targetView = document.getElementById(viewId);
-  targetView.classList.add('active');
-
   const isModal = targetView.classList.contains('modal-view');
-  document.getElementById('bottom-nav').style.display = isModal ? 'none' : 'flex';
 
+  if (isModal) {
+    // Close any other open modal, but leave the active main tab visible behind it
+    document.querySelectorAll('.modal-view').forEach(m => m.classList.remove('active'));
+    targetView.classList.add('active');
+  } else {
+    // Hide all views & modals, then show the chosen main tab
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    targetView.classList.add('active');
+  }
+
+  // Update #app-header buttons & title only when switching main tabs
   const appHeader = document.getElementById('app-header');
   if (appHeader && !isModal) {
     appHeader.querySelectorAll('[data-view]').forEach(btn => {
@@ -118,6 +125,7 @@ function showView(viewId) {
     }
   }
 }
+
 
 function updateAgendaHeader() {
   const titleEl = document.querySelector('#app-header h1');
@@ -948,18 +956,21 @@ function setupClientInfoControls()
     }
   });
 
-  // Auto-save when '<' is tapped if name is present; discard all changes if name is empty
-  document.getElementById('btn-back-info').addEventListener('click', async () => {
-    const name = document.getElementById('info-name').value.trim();
+  // Cancelar: discard changes and close modal
+  document.getElementById('btn-cancel-info').addEventListener('click', () => {
+    document.getElementById('time-wheel-modal')?.classList.add('hidden');
+    state.activeScheduleRow = null;
+    state.editingClientId = null;
+    showView(state.infoReturnView || 'view-clientes');
+  });
 
-    if (!name) {
-      // Clear inputs and return without saving or modifying existing client
-      document.getElementById('info-name').value = '';
-      document.getElementById('info-phone').value = '';
-      state.editingClientId = null;
-      showView(state.infoReturnView || 'view-clientes');
-      return;
-    }
+  // Salvar: validate name, save to Supabase, and close modal
+  document.getElementById('btn-save-info').addEventListener('click', async () => {
+    const name = document.getElementById('info-name').value.trim();
+    if (!name) return alert('Digite o nome do aluno.');
+
+    document.getElementById('time-wheel-modal')?.classList.add('hidden');
+    state.activeScheduleRow = null;
 
     const weekly_schedule = {};
     document.querySelectorAll('.schedule-day-row').forEach(row => {
@@ -978,12 +989,10 @@ function setupClientInfoControls()
       weekly_schedule
     };
 
-    // === NEW OPTIMISTIC SAVE CODE STARTS HERE ===
     const editingId = state.editingClientId;
     const previousClients = structuredClone(state.clients);
     const tempId = `temp_${crypto.randomUUID()}`;
 
-    // 1. Update local state & navigate back immediately (0ms lag)
     if (editingId) {
       const idx = state.clients.findIndex(c => c.id === editingId);
       if (idx >= 0) state.clients[idx] = { ...state.clients[idx], ...payload };
@@ -995,7 +1004,6 @@ function setupClientInfoControls()
     showView(state.infoReturnView || 'view-clientes');
     renderAll();
 
-    // 2. Sync with Supabase in the background (and rollback on error)
     if (editingId) {
       const { error } = await sb.from('clients').update(payload).eq('id', editingId);
       if (error) {
@@ -1016,6 +1024,8 @@ function setupClientInfoControls()
       }
     }
   });
+
+  
 }
 
 function openDayTimeWheel(row)
