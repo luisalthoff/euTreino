@@ -6,7 +6,7 @@
   --cor3: #4e4e4e;
   --txt1: color: oklch(from var(--cor1) clamp(0.22, (0.65 - l) * 999, 0.96) 0.05 h);
   --txt2: color: oklch(from var(--cor2) clamp(0.22, (0.65 - l) * 999, 0.96) 0.05 h);
-  --card: 00B2E3;
+  --card: #00B2E3;
   --text: #222222;
   --muted: #969696;
   --border: #e5e5e5;
@@ -105,7 +105,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 
 /* ------------- MODALS ---- */
 body:has(.modal-view.active) .app-shell {
-  filter: blur(6px) brightness(0.75);
+  filter: blur(3px) brightness(0.75);
   transition: filter 0.22s ease;
   pointer-events: none;
 }

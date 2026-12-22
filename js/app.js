@@ -360,7 +360,7 @@ function renderAgendaTimeline()
       singleId: sc.id,
       clientId: matchedClient ? matchedClient.id : null,
       name: sc.guest_name,
-      color: matchedClient ? matchedClient.card_color : '#00B2E3',
+      color: '#a855f7',
       time: sc.session_time,
       price: Number(sc.price),
       status: sc.status || '🟣'
@@ -829,7 +829,6 @@ function renderClientesList()
   });
 }
 
-
 function openInfoScreen(clientId = null, returnView = 'view-clientes') 
 {
   state.infoReturnView = returnView;
@@ -1275,7 +1274,7 @@ function renderFechamento() {
     const linesHtml = g.items.map(it => `
       <div class="fechamento-line">
         <div class="line-left">
-          <span class="mini-dot dot-${it.status}"></span>
+          <span class="mini-dot">${it.status}</span>
           <span>${formatDateBR(it.date)}</span>
         </div>
         <span>${it.amount > 0 ? `R$ ${it.amount}` : '0'}</span>
