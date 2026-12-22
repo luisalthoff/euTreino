@@ -285,26 +285,6 @@ body:has(.modal-view.active) .app-shell {
   max-width: 120px;
 }
 
-.dual-wheel-card {
-  display: flex;
-  justify-content: space-around;
-  border-radius: 14px;
-  padding: 0;
-}
-
-.wheel-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 45%;
-  margin-top: 8px;
-}
-
-.wheel-title {
-  font-size: 0.72rem;  
-  color: var(--cor2);
-  margin-bottom: 8px;
-}
 
 /* =================================================================
    OPCIONAIS MODAL
@@ -356,10 +336,8 @@ body:has(.modal-view.active) .app-shell {
 }
 
 /* =================================================================
-   AVALIAÇÕES (HISTORY TABLE & 5-COLUMN WHEEL PICKER)
+   AVALIAÇÕES (HISTORY TABLE)
    ================================================================= */
-
-
 
 /* Swipeable Evaluation History Rows */
 .eval-swipe-container {
@@ -441,55 +419,7 @@ body:has(.modal-view.active) .app-shell {
   border-bottom: none;
 }
 
-.eval-wheels-card {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 10px 6px 8px;
-  background-color: var(--bg);
-}
 
-.eval-wheels-headers {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  text-align: center;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--cor2);
-  line-height: 1.2;
-  margin-bottom: 6px;
-}
-
-.eval-wheels-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: center;
-}
-
-.eval-wheels-grid .wheel-highlight {
-  left: 4px;
-  right: 4px;
-}
-
-.ios-wheel.eval-wheel {
-  height: 180px;
-}
-
-.ios-wheel.eval-wheel .wheel-col {
-  padding: 72px 0; /* (180px - 36px) / 2 */
-}
-
-.ios-wheel.eval-wheel .wheel-item {
-  font-size: 0.95rem;
-  color: var(--muted);
-  transition: color 0.12s ease, font-size 0.12s ease;
-}
-
-.ios-wheel.eval-wheel .wheel-item.active-slot {
-  color: var(--text);
-  font-size: 1.12rem;
-  font-weight: 600;
-}
 
 
 
@@ -673,23 +603,24 @@ Calendar Controls & Collapsible Grid
 }
 
 .session-item {
-  flex: 1;
-  min-width: 0; /* allows flex child to shrink below text width */
+  flex: 0 1 auto;
+  min-width: 0; /* allows flex child to shrink below text width in crowded clusters */
+  max-width: 100%;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .session-pill {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   height: 100%;
-  padding: 0 12px;
+  padding: 0 14px;
   border-radius: 12px;
   border: none;
   font-size: 0.95rem;
   box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.35);
-  display: flex;
+  display: inline-flex;
   align-items: center;
 }
 
@@ -717,98 +648,6 @@ Calendar Controls & Collapsible Grid
 }
 
 
-/*  WHEEL PICKER */
-
-
-
-/* Clean inline wheel for each active weekday on Client Info */
-.inline-day-wheel {
-  height: 108px; /* Shows 3 rows (36px each): previous, active, next */
-  width: 92px;
-  margin: 0;
-}
-
-.inline-day-wheel .wheel-col {
-  padding: 36px 0; /* (108px - 36px) / 2 */
-}
-
-.inline-day-wheel .wheel-highlight {
-  left: 0;
-  right: 0;
-  height: 36px;
-  background: var(--bg-soft);
-  border-radius: 8px;
-}
-
-.inline-day-wheel .wheel-item {
-  font-size: 0.92rem;
-  color: var(--muted);
-  transition: color 0.12s ease, font-size 0.12s ease;
-}
-
-.inline-day-wheel .wheel-item.active-slot {
-  color: var(--text);
-  font-size: 1.08rem;
-  font-weight: 600;
-}
-
-
-
-
-
-
-
-
-
-/* iOS Scroll-Snap Wheel Picker */
-.ios-wheel {
-  position: relative;
-  height: 144px;
-  width: 100%;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
-}
-
-.ios-wheel.single-wheel {
-  height: 108px;
-  max-width: 220px;
-  margin: 6px auto 12px;
-}
-.wheel-highlight {
-  position: absolute;
-  top: 50%;
-  left: 6px;
-  right: 6px;
-  height: 36px;
-  transform: translateY(-50%);
-  background: var(--bg-soft);
-  border-radius: 8px;
-  pointer-events: none;
-}
-.wheel-col {
-  position: relative;
-  height: 100%;
-  overflow-y: scroll;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-  padding: 54px 0;
-}
-
-.ios-wheel.single-wheel .wheel-col {
-  padding: 36px 0;
-}
-
-.wheel-col::-webkit-scrollbar { display: none; }
-.wheel-item {
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--fnt1);
-  scroll-snap-align: center;
-  cursor: pointer;
-}
 
 /* Clientes Cards */
 /* Swipeable Client Cards */
@@ -1377,8 +1216,8 @@ BOTTOM NAV
 }
 
 .header-mask-icon {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   background-color: oklch(from var(--cor1) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
   -webkit-mask-size: contain;
   mask-size: contain;
@@ -1507,4 +1346,166 @@ BOTTOM NAV
 .country-label {
   flex: 1;
   line-height: 1.25;
+}
+
+
+
+
+
+/*  WHEEL PICKER */
+
+/* =================================================================
+   UNIFIED WHEEL PICKER (Avulsa, Client Info, Fechamento, Avaliações)
+   ================================================================= */
+.wheel {
+  position: relative;
+  height: 144px;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
+}
+
+.wheel-highlight {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  right: 4px;
+  height: 36px;
+  transform: translateY(-50%);
+  background: var(--bg-soft);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.wheel-col {
+  position: relative;
+  height: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding: 54px 0; /* (144px - 36px) / 2 */
+}
+
+.wheel-col::-webkit-scrollbar {
+  display: none;
+}
+
+.wheel-item {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fnt1);
+  color: var(--muted);
+  scroll-snap-align: center;
+  cursor: pointer;
+  transition: color 0.12s ease, font-size 0.12s ease;
+}
+
+.wheel-item.active-slot {
+  color: var(--text);
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+/* Variant: 3-row compact wheel (Fechamento & Client Info inline weekdays) */
+.wheel.single-wheel,
+.wheel.inline-day-wheel {
+  height: 108px;
+}
+
+.wheel.single-wheel .wheel-col,
+.wheel.inline-day-wheel .wheel-col {
+  padding: 36px 0; /* (108px - 36px) / 2 */
+}
+
+/* Compact inline scrollable time pill on Client Info (no row stretching) */
+.schedule-day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  min-height: 40px;
+}
+
+.wheel.inline-day-wheel {
+  width: 92px;
+  height: 52px; /* Compact peek: shows current time + subtle top/bottom hint without stretching rows */
+  flex-shrink: 0;
+  margin: -6px 0; /* Pulls top/bottom fade slightly so SEG / TER / QUA stay evenly spaced */
+}
+
+.wheel.inline-day-wheel .wheel-col {
+  padding: 8px 0; /* (52px - 36px) / 2 */
+}
+
+.wheel.inline-day-wheel .wheel-highlight {
+  height: 32px;
+  left: 0;
+  right: 0;
+}
+
+.wheel.inline-day-wheel .wheel-item {
+  height: 36px;
+  font-size: 0.85rem;
+}
+
+.wheel.inline-day-wheel .wheel-item.active-slot {
+  font-size: 1rem;
+}
+
+/* Variant: 5-row wheel (Avaliações) */
+.wheel.eval-wheel {
+  height: 180px;
+}
+
+.wheel.eval-wheel .wheel-col {
+  padding: 72px 0; /* (180px - 36px) / 2 */
+}
+
+.wheel-card {
+  display: flex;
+  justify-content: space-around;
+  border-radius: 14px;
+  padding: 0;
+}
+
+.wheel-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 45%;
+  margin-top: 8px;
+}
+
+.wheel-title {
+  font-size: 0.72rem;
+  color: var(--cor2);
+  margin-bottom: 8px;
+}
+
+.eval-wheels-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 6px 8px;
+  background-color: var(--bg);
+}
+
+.eval-wheels-headers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--cor2);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.eval-wheels-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
 }

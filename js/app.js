@@ -190,11 +190,13 @@ function setupNavigation()
       btn.classList.add('active');
       const target = btn.dataset.target;
       showView(target);
-      if (target === 'view-fechamento') {
+            if (target === 'view-fechamento') {
         requestAnimationFrame(() => {
           syncFechamentoDefaults();
           renderFechamento();
         });
+      } else if (target === 'view-ajustes') {
+        checkAppVersion();
       }
     });
   });
@@ -883,10 +885,10 @@ function openInfoScreen(clientId = null, returnView = 'view-clientes')
   box.innerHTML = days.map(day => {
     const activeTime = sched[day] || '';
     const displayTime = activeTime || '12:00';
-    return `
+        return `
       <div class="schedule-day-row" data-day="${day}" data-time="${displayTime}">
         <button type="button" class="day-pill-btn ${activeTime ? 'active' : ''}">${day}</button>
-        <div class="ios-wheel inline-day-wheel ${activeTime ? '' : 'hidden'}">
+        <div class="wheel inline-day-wheel ${activeTime ? '' : 'hidden'}">
           <div class="wheel-highlight"></div>
           <div class="wheel-col"></div>
         </div>
@@ -896,7 +898,7 @@ function openInfoScreen(clientId = null, returnView = 'view-clientes')
 
   box.querySelectorAll('.schedule-day-row').forEach(row => {
     const dayBtn = row.querySelector('.day-pill-btn');
-    const wheelWrap = row.querySelector('.inline-day-wheel');
+    const wheelWrap = row.querySelector('.wheel');
     const wheelCol = row.querySelector('.wheel-col');
 
     buildWheel(wheelCol, WHEEL_TIMES);
@@ -1984,6 +1986,9 @@ function setupAvaliacoesControls() {
 
     showView('view-avaliacao-add');
 
+    isAutoSyncingPct = true;
+    clearTimeout(autoSyncTimer);
+
     requestAnimationFrame(() => {
       setWheelValue(colHeight, EVAL_HEIGHTS, initH);
       setWheelValue(colWeight, EVAL_WEIGHTS, initW);
@@ -1996,7 +2001,12 @@ function setupAvaliacoesControls() {
       highlightCenterWheelItem(colLean,   String(initL));
       highlightCenterWheelItem(colFat,    String(initF));
       highlightCenterWheelItem(colPct,    String(initP));
+
+      autoSyncTimer = setTimeout(() => {
+        isAutoSyncingPct = false;
+      }, 150);
     });
+
   });
 
   // Cancelar returns to History modal
@@ -2077,9 +2087,6 @@ async function checkAppVersion() {
   }
 }
 
-
-// Start App
-initApp();
 
 // Start App
 initApp();
