@@ -1635,7 +1635,16 @@ function setupAvulsaDeleteModal() {
 
 function setupAjustesControls()
 {
-    const forceUpdateBtn = document.getElementById('btn-force-update');
+  document.getElementById('btn-open-cores')?.addEventListener('click', () => {
+  syncColorsToCSS();
+  showView('view-cores');
+  });
+
+  document.getElementById('btn-back-cores')?.addEventListener('click', () => {
+    showView('view-ajustes');
+  });
+
+  const forceUpdateBtn = document.getElementById('btn-force-update');
   if (forceUpdateBtn) {
     forceUpdateBtn.addEventListener('click', async () => {
       forceUpdateBtn.textContent = 'Atualizando...';

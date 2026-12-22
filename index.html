@@ -96,26 +96,12 @@
     <!-- =========== AJUSTES -->
     <div id="view-ajustes" class="view">
       <div class="main-content scroll-pad">
-        <div class="settings-row">
-          <span>Cor Principal (Topo)</span>
-          <input type="color" id="set-cor1" class="theme-color-input" />
-        </div>
-
-        <div class="settings-row">
-          <span>Cor Secundária (Destaques)</span>
-          <input type="color" id="set-cor2" class="theme-color-input" />
-        </div>
-
-        <div class="settings-row">
-          <span>Cor Terciária (Apoio)</span>
-          <input type="color" id="set-cor3" class="theme-color-input" />
-        </div>
-
-        <button type="button" id="btn-reset-colors" class="settings-row clickable reset-colors-row">
-          <span>Restaurar Cores Padrão</span>
-          <span class="reset-badge">↺</span>
-        </button>
         
+        <button type="button" id="btn-open-cores" class="settings-row clickable">
+          <span>Cores</span>
+          <span style="color: var(--cor2); font-weight: 600;">&gt;</span>
+        </button>
+
         <div class="settings-row">
           <span>Valor-Aula</span>
           <select id="set-default-rate" class="inline-select teal-text"></select>
@@ -177,6 +163,37 @@
     </nav>
   </main>    
   
+  <!-- CORES (MODAL) -->
+  <section id="view-cores" class="view modal-view" aria-label="Cores do Aplicativo">
+    <header class="top-bar">
+      <button type="button" id="btn-back-cores" class="icon-chevron-back" aria-label="Voltar">&lt;</button>
+      <h1>Cores</h1>
+      <span style="width: 32px;"></span>
+    </header>
+
+    <div class="modal-body">
+      <div class="settings-row">
+        <span>Cor Principal</span>
+        <input type="color" id="set-cor1" class="theme-color-input" value="#009999">
+      </div>
+
+      <div class="settings-row">
+        <span>Cor Secundária</span>
+        <input type="color" id="set-cor2" class="theme-color-input" value="#be38f3">
+      </div>
+
+      <div class="settings-row">
+        <span>Cor Terciária</span>
+        <input type="color" id="set-cor3" class="theme-color-input" value="#4e4e4e">
+      </div>
+
+      <button type="button" id="btn-reset-colors" class="settings-row clickable reset-colors-row">
+        <span>Restaurar Cores</span>
+        <span class="reset-badge">↺</span>
+      </button>
+    </div>
+  </section>
+
   <!-- ============= AULA AVULSA (MODAL) -->
   <div id="view-avulsa" class="view modal-view">
     <header class="top-bar">
@@ -411,3 +428,8 @@
   <script src="js/app.js?v=3"></script>
 </body>
 </html>
+
+
+
+
+
