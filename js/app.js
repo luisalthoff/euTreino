@@ -1633,20 +1633,26 @@ function setupAvulsaDeleteModal() {
 
 function setupAjustesControls()
 {
-  const forceUpdateBtn = document.getElementById('btn-force-update');
+    const forceUpdateBtn = document.getElementById('btn-force-update');
   if (forceUpdateBtn) {
     forceUpdateBtn.addEventListener('click', async () => {
-      forceUpdateBtn.style.opacity = '0.5';
+      forceUpdateBtn.textContent = 'Atualizando...';
+      forceUpdateBtn.disabled = true;
       try {
         if ('serviceWorker' in navigator) {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg) await reg.update();
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter(k => k.startsWith('euTreino-')).map(k => caches.delete(k)));
         }
       } finally {
         window.location.reload();
       }
     });
   }
+
 
   for (const cor of CORES) {
     const input = document.getElementById(`set-${cor}`);
@@ -2032,6 +2038,46 @@ function setupAvaliacoesControls() {
   });
 }
 
+async function checkAppVersion() {
+  const label = document.getElementById('app-version-label');
+  const updateBtn = document.getElementById('btn-force-update');
+  if (!label || !updateBtn) return;
+
+  // Hide button initially on each check
+  updateBtn.classList.add('hidden');
+
+  // 1. Read the currently installed version from local Cache Storage
+  let localVer = '';
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    const currentCache = keys.find(k => k.startsWith('euTreino-'));
+    if (currentCache) localVer = currentCache.replace('euTreino-', '');
+  }
+
+  label.textContent = localVer || '—';
+
+  // 2. Fetch the deployed sw.js (bypasses browser & SW cache) to check latest version
+  try {
+    const res = await fetch(`./sw.js?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const swText = await res.text();
+    const match = swText.match(/CACHE_NAME\s*=\s*['"]euTreino-([^'"]+)['"]/);
+
+    if (match && match[1]) {
+      const remoteVer = match[1];
+      if (localVer && remoteVer !== localVer) {
+        label.innerHTML = `${localVer} <span style="color:var(--cor2);font-weight:600;">→ ${remoteVer}</span>`;
+        updateBtn.classList.remove('hidden'); // Reveal button only when an update exists
+      } else {
+        label.textContent = `${remoteVer} ✓`;
+      }
+    }
+  } catch (err) {
+    console.warn('Version check skipped:', err.message);
+  }
+}
+
+
 // Start App
 initApp();
 
@@ -2043,28 +2089,31 @@ if ('serviceWorker' in navigator) {
     }
   });
 
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
-      // Request version string once active
-      navigator.serviceWorker.ready.then((readyReg) => {
-        readyReg.active?.postMessage('GET_VERSION');
-      });
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const askVersion = () => {
+      const worker = reg.active || navigator.serviceWorker.controller;
+      if (worker) worker.postMessage('GET_VERSION');
+    };
 
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') reg.update();
-      });
+    askVersion();
+    navigator.serviceWorker.ready.then(askVersion);
 
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        newWorker?.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            window.location.reload();
-          }
-        });
-      });
-    }).catch((err) => {
-      console.warn('Service Worker registration failed:', err);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        reg.update();
+        askVersion();
+      }
     });
+
+    reg.addEventListener('updatefound', () => {
+      const newWorker = reg.installing;
+      newWorker?.addEventListener('statechange', () => {
+        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+          window.location.reload();
+        }
+      });
+    });
+  }).catch((err) => {
+    console.warn('Service Worker registration failed:', err);
   });
 }
-

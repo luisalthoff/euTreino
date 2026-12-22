@@ -67,6 +67,11 @@ self.addEventListener('fetch', (e) => {
 
 self.addEventListener('message', (e) => {
   if (e.data === 'GET_VERSION') {
-    e.source?.postMessage({ type: 'APP_VERSION', version: CACHE_NAME });
+    self.clients.matchAll({ includeUncontrolled: true }).then((clients) => {
+      clients.forEach((client) => {
+        client.postMessage({ type: 'APP_VERSION', version: CACHE_NAME });
+      });
+    });
   }
 });
+

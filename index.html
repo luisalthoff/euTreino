@@ -151,9 +151,8 @@
 
         <div class="settings-row">
           <span>Versão <strong id="app-version-label" style="color: var(--muted); font-weight: 500;">—</strong></span>
-          <button type="button" id="btn-force-update" class="icon-btn" style="color: var(--cor2); font-size: 1.35rem; line-height: 1;" title="Atualizar aplicativo" aria-label="Atualizar aplicativo">↻</button>
+          <button type="button" id="btn-force-update" class="btn-primary hidden" style="padding: 6px 12px; font-size: 0.85rem;">Atualizar</button>
         </div>
-
       </div>
     </div>
   
@@ -186,14 +185,14 @@
       <button id="btn-save-avulsa" class="text-btn">Salvar</button>
     </header>
 
-    <div class="avulsa-banner">
+    <div class="modal-banner">
       <img src="img/imgBWAvulsa.jpg" alt="Treino" />
       <div class="banner-overlay">
         <h2 id="avulsa-title">Aula Avulsa - 01/01/01</h2>
       </div>
     </div>
 
-    <div class="avulsa-body">
+    <div class="modal-body">
       <div class="combo-input-wrap">
         <input type="text" id="avulsa-name-input" placeholder="Nome (avulso)" autocomplete="off" />
         <div class="combo-select-trigger">
@@ -280,13 +279,13 @@
       <h1></h1>
       <button type="button" id="btn-save-opcionais" class="text-btn">Salvar</button>
     </header>
-    <div class="avulsa-banner">
+    <div class="modal-banner">
       <img src="img/imgBWOpcionais.jpeg" alt="Opcionais">
       <div class="banner-overlay">
         <h2>Opcionais</h2>
       </div>
     </div>
-    <div class="avulsa-body">
+    <div class="modal-body">
       <input type="email" id="opt-email" class="form-input" placeholder="e-mail" autocomplete="email">
 
       <div class="form-row-split">
@@ -319,7 +318,7 @@
       </button>
     </header>
 
-    <div class="avulsa-banner">
+    <div class="modal-banner">
       <img src="img/imgBWAvaliacoes1.jpg" alt="Resultados">
       <div class="banner-overlay">
         <h2>Resultados</h2>
@@ -346,14 +345,14 @@
       <button type="button" id="btn-save-avaliacao" class="text-btn">Salvar</button>
     </header>
 
-    <div class="avulsa-banner">
+    <div class="modal-banner">
       <img src="img/imgBWAvaliacoes2.jpg" alt="Avaliações">
       <div class="banner-overlay">
         <h2>Avaliações</h2>
       </div>
     </div>
 
-    <div class="avulsa-body">
+    <div class="modal-body">
       <div class="form-row-split">
         <span>Avaliação conduzida em:</span>
         <label class="date-pill-wrap">
