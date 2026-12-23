@@ -17,6 +17,19 @@
   --nav: #e1e1e1;
   --inv: clamp(0.20, 0.94 - (l * 0.74) + (c * 1.4), 0.93) calc(c * 0.82) h;
 
+  --fnt07  : 0.8rem;  /*(SEG TER no calendario)*/
+  --fnt10  : 1.5rem;  /*Inputs*/
+  --fnt105 : 1.5rem;  /*Save Cancel */
+  --fnt108 : 1.508rem; /*wheel highlight*/ 
+  --fnt11  : 2.1rem; /* ? */
+  --fnt12  : 1.2rem; /* text on modal img */
+  --fnt125 : 1.25rem; /*====status btns, pay badge flags, nav arrows*/
+  --fnt13  : 2rem;/* top nav h1, zap icon reset icons*/
+  --fnt135 : 1.35rem; /*zap icon */
+  --fnt15  : 2.95rem; /* card main row modal view top bar chevron-back h3*/
+  --fnt2   : 2.0rem; /*summary val*/
+
+
   --fnt0: 0.7rem;
   --fnt1: 0.9rem;
   --fnt2: 1.1rem;
@@ -28,7 +41,7 @@
   box-sizing: border-box;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
-  font-weight: 400;
+  font-weight: 200;
 }
 
 html, body {
@@ -67,7 +80,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {display: none;}
 #app-header h1 {
   text-align: center;
   color: oklch(from var(--cor1) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
-  font-size: 1.3rem;
+  font-size: var(--fnt13);
 }
 
 .view {
@@ -129,7 +142,7 @@ body:has(.modal-view.active) .app-shell {
 .modal-view .top-bar h1 {
   text-align: center;
   color: oklch(from var(--cor1) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
-  font-size: 1.15rem;
+  font-size: var(--fnt15);
   margin: 0;
 }
 
@@ -190,7 +203,7 @@ body:has(.modal-view.active) .app-shell {
 .banner-overlay h2 {
   margin: 0;
   color: #ffffff;
-  font-size: 1.25rem;
+  font-size: var(--fnt125)rem;
   font-weight: 600;
   line-height: 1.2;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
@@ -255,7 +268,7 @@ body:has(.modal-view.active) .app-shell {
 
 .reset-badge 
 {
-  font-size: 1.3rem;
+  font-size: var(--fnt13);
   color: var(--cor2);
   margin-right: 0.9rem;
 }
@@ -272,14 +285,14 @@ body:has(.modal-view.active) .app-shell {
   flex: 1;
   border: none;
   outline: none;
-  font-size: 1rem;
+  font-size: var(--fnt10);
   padding: 8px 4px;
 }
 .combo-input-wrap select {
   border: none;
   background: transparent;
   color: var(--cor2);
-  font-size: 1.1rem;
+  font-size: var(--fnt11);
   
   outline: none;
   max-width: 120px;
@@ -451,7 +464,7 @@ body:has(.modal-view.active) .app-shell {
   background: none;
   border: none;
   color: oklch(from var(--cor1) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
-  font-size: 1.05rem;
+  font-size: var(--fnt105);
   cursor: pointer;
 }
 
@@ -460,7 +473,7 @@ body:has(.modal-view.active) .app-shell {
   background: none;
   border: none;
   color: oklch(from var(--cor1) clamp(0.15, (0.73 - l) * 999, 0.96) 0.02 h);
-  font-size: 1.5rem;
+  font-size: var(--fnt15)rem;
   cursor: pointer;
 }
 
@@ -481,7 +494,7 @@ Calendar Controls & Collapsible Grid
 .month-picker {
   background: none;
   border: none;
-  font-size: 1rem;
+  font-size: var(--fnt12);
   color: var(--cor3);
 }
 
@@ -490,7 +503,7 @@ Calendar Controls & Collapsible Grid
   background: none;
   border: none;
   color: var(--cor2);
-  font-size: 1.2rem;
+  font-size: var(--fnt12);
   cursor: pointer;
 }
 
@@ -515,7 +528,7 @@ Calendar Controls & Collapsible Grid
 }
 
 .weekdays span {
-  font-size: 0.65rem;
+  font-size: var(--fnt07)
   color: var(--muted);
   padding: 6px 0;
 }
@@ -528,7 +541,7 @@ Calendar Controls & Collapsible Grid
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95rem;
+  font-size: var(--fnt10);
   cursor: pointer;
 }
 
@@ -581,7 +594,7 @@ Calendar Controls & Collapsible Grid
 
 .hour-label {
   width: 50px;
-  font-size: 0.78rem;
+  font-size: var(--fnt07);
   color: var(--muted);
   transform: translateY(-7px);
   flex-shrink: 0;
@@ -618,7 +631,7 @@ Calendar Controls & Collapsible Grid
   padding: 0 14px;
   border-radius: 12px;
   border: none;
-  font-size: 0.95rem;
+  font-size: var(--fnt10);
   box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.35);
   display: inline-flex;
   align-items: center;
@@ -635,7 +648,7 @@ Calendar Controls & Collapsible Grid
   background: none;
   border: none;
   padding: 0 4px;
-  font-size: 1.25rem;
+  font-size: var(--fnt125)rem;
   line-height: 1;
   cursor: pointer;
   display: inline-flex;
@@ -701,14 +714,14 @@ Calendar Controls & Collapsible Grid
   margin-bottom: 14px;
 }
 .card-main-row h3 {
-  font-size: 1.5rem;
+  font-size: var(--fnt15);
 }
 
 .card-days-row {
   display: flex;
   justify-content: space-between;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: var(--fnt07;)
   
 }
 .card-days-row span {
@@ -760,7 +773,7 @@ Calendar Controls & Collapsible Grid
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 14px;
-  font-size: 1rem;
+  font-size: var(--fnt10);
   margin-bottom: 12px;
   background-color: var(--bg);
   color: var(--text);
@@ -881,7 +894,7 @@ Calendar Controls & Collapsible Grid
   border: none;
   color: var(--text);
   padding: 8px 0;
-  font-size: var(--fnt1);
+  font-size: var(--fnt12);
   cursor: pointer;
   background-color: var(--border);
 }
@@ -926,14 +939,14 @@ label[for="range"] {
 .pay-badge {
   border: none;
   padding: 0;
-  font-size: 1.25rem;
+  font-size: var(--fnt125)rem;
   line-height: 1;
   cursor: pointer;
 }
 
 .pay-badge.unpaid
 {
-  font-size: 1.2rem;
+  font-size: var(--fnt12);
 }
 
 .pay-badge:active {
@@ -1027,7 +1040,7 @@ label[for="range"] {
   background: none;
   border: none;
   color: var(--cor2);
-  font-size: 1.35rem;
+  font-size: var(--fnt135);
   cursor: pointer;
   margin-bottom: 8px;
 }
@@ -1237,8 +1250,8 @@ BOTTOM NAV
 
 .foto-cards 
 {
-  width: 60px;
-  height: 60px;
+  width: 80px;
+  height: 80px;
   background-color: var(--card);
   flex-shrink: 0;
   -webkit-mask-image: url('../img/foto.png');
@@ -1288,7 +1301,7 @@ BOTTOM NAV
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 1.5rem;
+  font-size: var(--fnt15)rem;
   cursor: pointer;
   padding: 2px 4px;
 }
@@ -1339,7 +1352,7 @@ BOTTOM NAV
 }
 
 .country-flag {
-  font-size: 1.25rem;
+  font-size: var(--fnt125)rem;
 }
 
 .country-label {
@@ -1395,7 +1408,7 @@ BOTTOM NAV
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--fnt1);
+  font-size: var(--fnt12);
   color: var(--muted);
   scroll-snap-align: center;
   cursor: pointer;
@@ -1404,7 +1417,7 @@ BOTTOM NAV
 
 .wheel-item.active-slot {
   color: var(--text);
-  font-size: 1.08rem;
+  font-size: var(--fnt108);
   font-weight: 600;
 }
 
@@ -1507,4 +1520,11 @@ BOTTOM NAV
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
+}
+
+.p-msg{
+  text-align:center;
+  color:#888;
+  margin-top:24px;
+  font-size: var(--fnt12);
 }

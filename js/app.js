@@ -232,7 +232,7 @@ function getContrastColor(hex)
 function populatePriceSelects() {
   const options = [];
   for (let p = 50; p < 1000; p += 5) {
-    options.push(`<option value="${p}">R$ ${p}</option>`);
+    options.push(`<option value="${p}">${p}</option>`);
   }
   document.getElementById('info-rate').innerHTML = options.join('');
   document.getElementById('set-default-rate').innerHTML = options.join('');
@@ -592,7 +592,7 @@ function setupAvulsaControls()
   const timeCol = document.getElementById('avulsa-time-col');
   const priceCol = document.getElementById('avulsa-price-col');
   buildWheel(timeCol, WHEEL_TIMES);
-  buildWheel(priceCol, WHEEL_PRICES, v => `R$ ${v}`);
+  buildWheel(priceCol, WHEEL_PRICES, v => `${v}`);
 
   document.getElementById('btn-open-avulsa').addEventListener('click', () => {
     state.selectedAvulsaClientId = null;
@@ -1322,7 +1322,7 @@ function renderFechamento() {
 
   const groups = Object.values(grouped);
   if (!groups.length) {
-    listEl.innerHTML = `<p style="text-align:center;color:#888;margin-top:24px;">Nenhuma aula registrada neste período.</p>`;
+    listEl.innerHTML = `<p class="p-msg">Nenhuma aula registrada neste período.</p>`;
     return;
   }
 

@@ -67,7 +67,7 @@ for (let h = 6; h <= 22; h++) {
 }
 WHEEL_TIMES.push('23:00');
 
-const WHEEL_PRICES = Array.from({ length: 161 }, (_, i) => i * 5);
+const WHEEL_PRICES = Array.from({ length: 191 }, (_, i) => i * 5);
 const WHEEL_ANOS = ["2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032", "2033", "2034", "2035"];
 const WHEEL_MESES = ["", "JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
 
