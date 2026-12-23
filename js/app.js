@@ -2016,6 +2016,49 @@ function buildClientPayload(name) {
   };
 }
 
+function setupClientInfoControls() {
+  document.getElementById('btn-back-info').addEventListener('click', () => {
+    handleExitClientInfo();
+  });
+
+  document.getElementById('btn-toggle-opcionais').addEventListener('click', () => {
+    const group = document.getElementById('info-opcionais-group');
+    const details = document.getElementById('info-opcionais-details');
+    const willOpen = !details.classList.contains('open');
+    details.classList.toggle('open', willOpen);
+    group.classList.toggle('is-open', willOpen);
+  });
+
+  const foto = document.getElementById('info-foto');
+  const colorInput = document.getElementById('info-color-input');
+  const colorBtn = document.getElementById('info-color-btn');
+  colorInput.addEventListener('input', (e) => {
+    state.selectedColor = e.target.value;
+    colorBtn.style.background = state.selectedColor;
+    foto.style.background = state.selectedColor;
+  });
+
+  const phoneInput = document.getElementById('info-phone');
+  const flagBtn = document.getElementById('info-flag-btn');
+  const countryDropdown = document.getElementById('country-dropdown');
+
+  phoneInput.addEventListener('input', () => {
+    phoneInput.value = applyPhoneMask(phoneInput.value, state.selectedCountry.mask);
+  });
+
+  flagBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    renderCountryDropdown();
+    countryDropdown.classList.toggle('hidden');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.phone-row-wrap')) {
+      countryDropdown.classList.add('hidden');
+    }
+  });
+}
+
 function setupOpcionaisControls() {
   const dobInput = document.getElementById('opt-dob-input');
   const dobDisplay = document.getElementById('opt-dob-display');
