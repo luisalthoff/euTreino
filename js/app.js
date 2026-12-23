@@ -1280,7 +1280,7 @@ function renderFechamento() {
         </div>
         <div class="fechamento-details ${isExpanded ? 'open' : ''}" id="f-det-${idx}">
           <div class="details-top-row">
-            <button type="button" class="share-whatsapp-btn" data-idx="${idx}" title="Enviar resumo no WhatsApp">📤</button>
+            <button type="button" class="share-whatsapp-btn" data-idx="${idx}" title="Enviar resumo no WhatsApp"><img src='img/share.png' class='share-icon'></button>
             ${paidAtLabel ? `<span class="paid-date-label">${paidAtLabel}</span>` : ''}
           </div>
           ${linesHtml}
