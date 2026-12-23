@@ -42,7 +42,9 @@ const state =
 
 async function initApp()
 {
-  populatePriceSelects();
+   populatePriceSelects();
+  console.log(window.innerWidth, window.innerHeight);
+ 
   setupNavigation();
   setupAgendaControls();
   setupAvulsaControls();
