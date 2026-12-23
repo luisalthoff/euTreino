@@ -881,11 +881,11 @@ body:has(.modal-view.active) .app-shell {
 }
 
 #range-start{
-  width: 120px;
+  width: 110px;
 }
 
 #range-end{
-  width: 120px;
+  width: 110px;
 }
 .filter-panel.range.active {
   display: flex;
@@ -942,8 +942,8 @@ body:has(.modal-view.active) .app-shell {
   padding: 8px;
 }
 
-label[for="range"] {
-  font-size: var(--fnt1);
+label[for="fechamento-start-date"] {
+  font-size: var(--fnt15);
 }
 
 .bar-main-text {
