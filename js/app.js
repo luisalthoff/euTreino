@@ -172,8 +172,8 @@ function syncFechamentoDefaults()
   state.fechamentoYear = curYear;
   state.fechamentoMonth = curMonth;
 
-  const startInput = document.getElementById('fechamento-start-date');
-  const endInput = document.getElementById('fechamento-end-date');
+  const startInput = document.getElementById('fechamento-start');
+  const endInput = document.getElementById('fechamento-end');
   const startISO = formatDateISO(now);
   const endISO = formatDateISO(lastDay);
 
@@ -183,10 +183,14 @@ function syncFechamentoDefaults()
   endInput.value = endISO;
   endInput.min = startISO;
 
-  const years = WHEEL_ANOS;
-  setWheelValue(document.getElementById('fechamento-month-col'), MONTH_SHORT, MONTH_SHORT[curMonth]);
-  setWheelValue(document.getElementById('fechamento-year-col'), years, curYear);
-}
+  const monthCol = document.getElementById('fechamento-month-col');
+  const yearCol = document.getElementById('fechamento-year-col');
+  
+  setWheelValue(monthCol, MONTH_SHORT, MONTH_SHORT[curMonth]);
+  setWheelValue(yearCol, WHEEL_ANOS, String(curYear));
+  
+  highlightCenterWheelItem(monthCol, MONTH_SHORT[curMonth]);
+  highlightCenterWheelItem(yearCol, String(curYear));}
 
 function setupNavigation()
 {
@@ -865,7 +869,6 @@ function renderClientesList()
 }
 
 
-
 async function handleExitClientInfo(targetView = null) {
   const destination = targetView || state.infoReturnView || 'view-clientes';
   const name = document.getElementById('info-name').value.trim();
@@ -954,8 +957,6 @@ function getSegmentedGroupValue(groupId, fallback) {
   return active ? active.dataset.val : fallback;
 }
 
-
-
 function highlightCenterWheelItem(colEl, activeVal)
 {
   colEl.querySelectorAll('.wheel-item').forEach(item => {
@@ -963,16 +964,46 @@ function highlightCenterWheelItem(colEl, activeVal)
   });
 }
 
-
 // ============================================================================
 // 8. FECHAMENTO & WHATSAPP RECEIPT IMAGE GENERATOR
 // ============================================================================
 
+function syncFechamentoDefaults() {
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth();
+  const lastDay = new Date(curYear, curMonth + 1, 0);
+
+  state.fechamentoYear = curYear;
+  state.fechamentoMonth = curMonth;
+
+  const startInput = document.getElementById('range-start');
+  const endInput = document.getElementById('range-end');
+  const startISO = formatDateISO(now);
+  const endISO = formatDateISO(lastDay);
+
+  startInput.value = startISO;
+  startInput.max = endISO;
+
+  endInput.value = endISO;
+  endInput.min = startISO;
+
+  const monthCol = document.getElementById('fechamento-month-col');
+  const yearCol = document.getElementById('fechamento-year-col');
+  const defaultMonth = MONTH_SHORT[curMonth];
+  const defaultYearStr = String(curYear);
+
+  setWheelValue(monthCol, MONTH_SHORT, defaultMonth);
+  setWheelValue(yearCol, WHEEL_ANOS, defaultYearStr);
+  highlightCenterWheelItem(monthCol, defaultMonth);
+  highlightCenterWheelItem(yearCol, defaultYearStr);
+}
+
 function setupFechamentoControls() {
   const monthCol = document.getElementById('fechamento-month-col');
   const yearCol = document.getElementById('fechamento-year-col');
-  const startInput = document.getElementById('fechamento-start-date');
-  const endInput = document.getElementById('fechamento-end-date');
+  const startInput = document.getElementById('range-start');
+  const endInput = document.getElementById('range-end');
   const years = WHEEL_ANOS;
 
   buildWheel(monthCol, MONTH_SHORT);
@@ -981,6 +1012,7 @@ function setupFechamentoControls() {
   let monthSettleTimer = null;
   function syncFechamentoMonthWheel() {
     const val = getWheelValue(monthCol, MONTH_SHORT);
+    highlightCenterWheelItem(monthCol, val);
     const idx = MONTH_SHORT.indexOf(val);
     if (idx >= 0 && idx !== state.fechamentoMonth) {
       state.fechamentoMonth = idx;
@@ -993,13 +1025,25 @@ function setupFechamentoControls() {
     clearTimeout(monthSettleTimer);
     monthSettleTimer = setTimeout(syncFechamentoMonthWheel, 90);
   });
-
   monthCol.addEventListener('scrollend', syncFechamentoMonthWheel);
 
+  let yearSettleTimer = null;
+  function syncFechamentoYearWheel() {
+    const valStr = getWheelValue(yearCol, years);
+    const valNum = Number(valStr);
+    highlightCenterWheelItem(yearCol, valStr);
+    if (valNum && valNum !== state.fechamentoYear) {
+      state.fechamentoYear = valNum;
+      renderFechamento();
+    }
+  }
+
   yearCol.addEventListener('scroll', () => {
-    state.fechamentoYear = getWheelValue(yearCol, years);
-    renderFechamento();
+    syncFechamentoYearWheel();
+    clearTimeout(yearSettleTimer);
+    yearSettleTimer = setTimeout(syncFechamentoYearWheel, 90);
   });
+  yearCol.addEventListener('scrollend', syncFechamentoYearWheel);
 
   const fechamentoSegBtns = document.querySelectorAll('#view-fechamento .seg-btn');
 
@@ -1012,19 +1056,17 @@ function setupFechamentoControls() {
       document.querySelectorAll('#view-fechamento .filter-panel').forEach(p => p.classList.remove('active'));
       document.getElementById(`filter-${state.fechamentoMode}`)?.classList.add('active');
 
-      // 1. Reset state & inputs to current month/year/dates and render immediately
       syncFechamentoDefaults();
       renderFechamento();
 
-      // 2. Align wheel scroll positions visually after the panel becomes visible
       requestAnimationFrame(() => {
         const defaultMonth = MONTH_SHORT[state.fechamentoMonth];
-        const defaultYear = state.fechamentoYear;
+        const defaultYearStr = String(state.fechamentoYear);
 
         setWheelValue(monthCol, MONTH_SHORT, defaultMonth);
-        setWheelValue(yearCol, years, defaultYear);
+        setWheelValue(yearCol, years, defaultYearStr);
         highlightCenterWheelItem(monthCol, defaultMonth);
-        highlightCenterWheelItem(yearCol, String(defaultYear));
+        highlightCenterWheelItem(yearCol, defaultYearStr);
       });
     });
   });
@@ -1041,6 +1083,7 @@ function setupFechamentoControls() {
 }
 
 
+
 function matchesFilterDate(dateStr)
 {
   const [y, m] = dateStr.split('-').map(Number);
@@ -1050,8 +1093,8 @@ function matchesFilterDate(dateStr)
   if (state.fechamentoMode === 'ano') {
     return y === state.fechamentoYear;
   }
-  const start = document.getElementById('fechamento-start-date').value;
-  const end = document.getElementById('fechamento-end-date').value;
+  const start = document.getElementById('range-start').value;
+  const end = document.getElementById('range-end').value;
   if (start && dateStr < start) return false;
   if (end && dateStr > end) return false;
   return true;
@@ -1599,8 +1642,8 @@ function getPeriodo() {
   }
 
   if (mode === 'range') {
-    const start = document.getElementById('fechamento-start-date').value;
-    const end = document.getElementById('fechamento-end-date').value;
+    const start = document.getElementById('range-start').value;
+    const end = document.getElementById('range-end').value;
 
     if (start && end) return `${formatDateBR(start)} - ${formatDateBR(end)}`;
     if (start) return `A partir de ${formatDateBR(start)}`;
@@ -2016,7 +2059,10 @@ function buildClientPayload(name) {
   };
 }
 
-function setupClientInfoControls() {
+function setupClientInfoControls() 
+{
+
+  document.getElementById('btn-add-client').addEventListener('click', () => openInfoScreen(null));
   document.getElementById('btn-back-info').addEventListener('click', () => {
     handleExitClientInfo();
   });

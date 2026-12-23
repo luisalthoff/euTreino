@@ -14,20 +14,19 @@
   <main class="app-shell">
     <header id="app-header">
       <div class="header-slot-left">
-        <button type="button" class="icon-btn" id="btn-toggle-calendar" data-view="view-agenda">
-          <span id="cal-toggle-mask" class="header-mask-icon icon-day"></span>
-        </button>
-        <button type="button" class="icon-chevron-back" id="btn-back-info" data-view="view-info" hidden>&lt;</button>
-        <button type="button" class="icon-chevron-back" id="btn-back-avaliacoes" data-view="view-avaliacoes" hidden>&lt;</button>
-      </div>
-
-      <h1>Agenda 277</h1>
-
-      <div class="header-slot-right">
         <button type="button" class="icon-btn" id="btn-open-avulsa" data-view="view-agenda">
           <span class="header-mask-icon icon-avulso"></span>
         </button>
-        <button type="button" class="icon-btn" id="btn-add-client" data-view="view-clientes" hidden>
+        <button type="button" class="icon-chevron-back" id="btn-back-info" data-view="view-info" hidden>&lt;</button>
+        <button type="button" class="icon-chevron-back" id="btn-back-avaliacoes" data-view="view-avaliacoes" hidden>&lt;</button>
+
+      </div>
+      <h1>Agenda 279</h1>
+      <div class="header-slot-right">
+        <button type="button" class="icon-btn" id="btn-toggle-calendar" data-view="view-agenda">
+          <span id="cal-toggle-mask" class="header-mask-icon icon-day"></span>
+        </button>
+         <button type="button" class="icon-btn" id="btn-add-client" data-view="view-clientes" hidden>
           <span class="header-mask-icon icon-add"></span>
         </button>
         <button type="button" class="icon-btn" id="btn-new-avaliacao" data-view="view-avaliacoes" hidden>
@@ -84,11 +83,11 @@
           <div id="filter-range" class="filter-panel range">
             <div class="range-lbl">
               <label for="fechamento-start-date">⇤</label>
-              <input type="date" id="fechamento-start-date">
+              <input type="date" id="range-start">
             </div>
             <div class="range-lbl">
               <label for="fechamento-end-date">⇥</label>
-              <input type="date" id="fechamento-end-date">
+              <input type="date" id="range-end">
             </div>
           </div>
         </div>
