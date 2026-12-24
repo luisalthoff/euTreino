@@ -1,10 +1,12 @@
+
 const CACHE_PREFIX = 'euTreino-';
-const CACHE_NAME = 'euTreino-v2.78';
+const APP_VERSION = 'v2.79'; 
+const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
+
 const ASSETS = [
   "./",
   "index.html",
   "css/style.css",
-  "js/config.js",
   "js/app.js",
   "js/supabase.js",
   "manifest.json",
@@ -20,10 +22,9 @@ const ASSETS = [
   "img/i192.png",
   "img/i512.png",
   "img/imgBWAvulsa.jpg",
-  "img/imgBWOpcionais.jpeg",
-  "img/imgBWAvaliacoes1.jpg",
-  "img/imgBWAvaliacoes2.jpg"
-];
+  "img/imgBWAvaliacoes.jpg",
+  "img/share.png"
+]; 
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -49,7 +50,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (e.request.url.includes('supabase.co')) return;
-  if (e.request.url.endsWith('sw.js')) return; // Never serve sw.js from cache
+  if (e.request.url.endsWith('sw.js')) return;
 
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
@@ -64,12 +65,11 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
-
 self.addEventListener('message', (e) => {
   if (e.data === 'GET_VERSION') {
     self.clients.matchAll({ includeUncontrolled: true }).then((clients) => {
       clients.forEach((client) => {
-        client.postMessage({ type: 'APP_VERSION', version: CACHE_NAME });
+        client.postMessage({ type: 'APP_VERSION', version: APP_VERSION });
       });
     });
   }

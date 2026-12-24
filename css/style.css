@@ -38,6 +38,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.versao{
+  font-size: var(--fnt07);
+  color: var(--txt1);
+}
+
 html, body {
   block-size: 100%;
   margin: 0;
@@ -444,7 +449,7 @@ body:has(.modal-view.active) .app-shell {
   padding: 8px 10px;
   font-size: var(--fnt07);
   font-weight: 600;
-  color: var(--cor3);
+  color: var(--texto);
   line-height: 1.2;
   flex-shrink: 0;
 }
@@ -530,7 +535,7 @@ body:has(.modal-view.active) .app-shell {
   background: none;
   border: none;
   font-size: var(--fnt12);
-  color: var(--cor3);
+  color: var(--texto);
 }
 
 .nav-arrows {
@@ -844,7 +849,7 @@ body:has(.modal-view.active) .app-shell {
   border: none;
   background: transparent;
   color: var(--cor2);
-  font-size: var(--fnt07);
+  font-size: var(--fnt12);
   outline: none;
 }
 
