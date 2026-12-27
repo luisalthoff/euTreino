@@ -107,7 +107,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 .bottom-nav {
   display: flex;
   background-color: var(--cor1);
-  padding-block: 10px;
+  padding-top: 10px;
+  padding-bottom: 14px;
 }
 
 /* ------------- MODALS ---- */
@@ -873,12 +874,12 @@ body:has(.modal-view.active) .app-shell {
 
 #range-start{
   width: 110px;
-  font-size: var(--fnt2);
+  font-size: var(--fnt1);
 }
 
 #range-end{
   width: 110px;
-  font-size: var(--fnt2);
+  font-size: var(--fnt1);
 }
 .filter-panel.range.active {
   display: flex;
