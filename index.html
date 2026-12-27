@@ -12,17 +12,14 @@
 </head>
 <body>
   <main class="app-shell">
+    <!-- =========== 1. Header -->
     <header id="app-header">
       <div class="header-slot-left">
-        <button type="button" class="icon-btn" id="btn-open-avulsa" data-view="view-agenda">
-          <span class="header-mask-icon icon-avulso"></span>
-        </button>
+        <button type="button" class="icon-btn" id="btn-open-avulsa" data-view="view-agenda"><span class="header-mask-icon icon-avulso"></span></button>
         <button type="button" class="icon-chevron-back" id="btn-back-info" data-view="view-info" hidden>&lt;</button>
         <button type="button" class="icon-chevron-back" id="btn-back-avaliacoes" data-view="view-avaliacoes" hidden>&lt;</button>
-
       </div>
-      <h1>Agenda <span id="versao" class="versao">v2.79</span>
-</h1>
+      <h1>Agenda <span id="versao" class="versao">v2.79</span></h1>
       <div class="header-slot-right">
         <button type="button" class="icon-btn" id="btn-toggle-calendar" data-view="view-agenda">
           <span id="cal-toggle-mask" class="header-mask-icon icon-day"></span>
@@ -158,7 +155,7 @@
         </div>
 
         <div class="settings-row">
-          <span>Versão <strong id="app-version-label" style="color: var(--muted); font-weight: 500;">—</strong></span>
+          <span>Versão <strong id="app-version-label" style="color: var(--muted);;">—</strong></span>
           <button type="button" id="btn-force-update" class="btn-primary hidden" style="padding: 6px 12px; font-size: 0.85rem;">Atualizar</button>
         </div>
       </div>

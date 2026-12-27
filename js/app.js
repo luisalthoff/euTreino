@@ -235,7 +235,7 @@ function updateAgendaHeader() {
       const dd = String(d.getDate()).padStart(2, '0');
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const yy = String(d.getFullYear()).slice(-2);
-      titleEl.innerHTML = `Agenda <small style="font-size: 0.85rem; opacity: 0.9;">- ${dd}/${mm}/${yy}</small>`;
+      titleEl.innerHTML = `Agenda <small >- ${dd}/${mm}/${yy}</small>`;
     } else {
       titleEl.textContent = 'Agenda';
     }
@@ -1498,33 +1498,6 @@ function setCardColor(color) {
   state.selectedColor = color;
 }
 
-/*
-function applyThemeColors()
-{
-  const root = document.documentElement.style;
-  const cor1 = state.settings.cor1 || DEFAULT_COLORS.cor1;
-  const cor2 = state.settings.cor2 || DEFAULT_COLORS.cor2;
-  const cor3 = state.settings.cor3 || DEFAULT_COLORS.cor3;
-
-  root.setProperty('--cor1', cor1);
-  root.setProperty('--cor1-text', getContrastColor(cor1));
-  root.setProperty('--cor2', cor2);
-  root.setProperty('--cor2-text', getContrastColor(cor2));
-  root.setProperty('--cor3', cor3);
-
-  //const metaTheme = document.getElementById('meta-theme-color');
-  //if (metaTheme) metaTheme.setAttribute('content', cor1);
-
-  const c1 = document.getElementById('set-cor1');
-  const c2 = document.getElementById('set-cor2');
-  const c3 = document.getElementById('set-cor3');
-  if (c1) c1.value = cor1;
-  if (c2) c2.value = cor2;
-  if (c3) c3.value = cor3;
-}
-*/
-
-
 // ============================================================================
 // 10. AJUSTES (SETTINGS)
 // ============================================================================
@@ -1534,9 +1507,6 @@ function syncAjustesUI()
   document.getElementById('set-duration-btn').textContent = state.settings.class_duration;
   document.getElementById('set-weekends').checked = state.settings.show_weekends;
   document.getElementById('set-trainer-name').value = state.settings.trainer_name;
-  //document.getElementById('set-cor1').value = state.settings.cor1;
-  //document.getElementById('set-cor2').value = state.settings.cor2;
-  //document.getElementById('set-cor3').value = state.settings.cor3;
   syncColorsToCSS();
 }
 
@@ -2068,16 +2038,17 @@ function openInfoScreen(clientId = null, returnView = 'view-clientes') {
   box.innerHTML = days.map(day => {
     const activeTime = sched[day] || '';
     const displayTime = activeTime || '12:00';
+    console.log(displayTime);
     return `
-      <div class="schedule-day-row" data-day="${day}" data-time="${displayTime}">
-        <button type="button" class="day-pill-btn ${activeTime ? 'active' : ''}">${day}</button>
-        <div class="wheel inline-day-wheel ${activeTime ? '' : 'wheel-inactive'}">
-          <div class="wheel-highlight"></div>
-          <div class="wheel-col"></div>
-        </div>
+    <div class="schedule-day-row" data-day="${day}" data-time="${displayTime}">
+      <button type="button" class="day-pill-btn ${activeTime ? 'active' : ''}">${day}</button>
+      <div class="wheel inline-day-wheel ${activeTime ? '' : 'wheel-inactive'}">
+        <div class="wheel-highlight"></div>
+        <div class="wheel-col">⇵</div>
       </div>
-    `;
-  }).join('');
+    </div>
+  `;
+}).join('');
 
   box.querySelectorAll('.schedule-day-row').forEach(row => {
     const dayBtn = row.querySelector('.day-pill-btn');
@@ -2266,3 +2237,4 @@ if ('serviceWorker' in navigator) {
     console.warn('Service Worker registration failed:', err);
   });
 }
+
