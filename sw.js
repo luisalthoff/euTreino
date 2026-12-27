@@ -1,6 +1,6 @@
 
 const CACHE_PREFIX = 'euTreino-';
-const APP_VERSION = 'v2.90'; 
+const APP_VERSION = 'v2.91'; 
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 
 const ASSETS = [
