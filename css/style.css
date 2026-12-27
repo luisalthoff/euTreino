@@ -60,7 +60,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
   background-color: var(--cor1);
-  padding-top: 10px;
+  padding-top: 14px;
   padding-inline: 1rem;
   z-index: 10;
 }
@@ -410,7 +410,7 @@ body:has(.modal-view.active) .app-shell {
   background-color: var(--danger);
   color: var(--bg);
   border: none;
-  font-size: var(--fnt0);
+  font-size: var(--fnt1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -552,7 +552,7 @@ body:has(.modal-view.active) .app-shell {
 }
 
 .weekdays span {
-  font-size: var(--fnt0);
+  font-size: var(--fnt1);
   color: var(--muted);
   padding: 6px 0;
 }
@@ -624,7 +624,7 @@ body:has(.modal-view.active) .app-shell {
 
 .hour-label {
   width: 50px;
-  font-size: var(--fnt0);
+  font-size: var(--fnt1);
   color: var(--muted);
   transform: translateY(-7px);
   flex-shrink: 0;
@@ -753,7 +753,7 @@ body:has(.modal-view.active) .app-shell {
   display: flex;
   justify-content: space-between;
   text-align: center;
-  font-size: var(--fnt0);
+  font-size: var(--fnt1);
 }
 
 .card-days-row span {
@@ -1014,7 +1014,7 @@ label[for="fechamento-end-date"] {
   font-size: var(--fnt2);
   }
   .summary-label {
-  font-size: var(--fnt0);
+  font-size: var(--fnt1);
   width: 100%;
   text-align: center;
   }
@@ -1477,7 +1477,7 @@ input:checked + .slider:before {
 }
 
 .wheel-title {
-  font-size: var(--fnt0);
+  font-size: var(--fnt1);
   color: var(--cor2);
   margin-bottom: 8px;
 }
