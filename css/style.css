@@ -937,13 +937,6 @@ body:has(.modal-view.active) .app-shell {
   padding: 8px;
 }
 
-label[for="fechamento-start-date"] {
-  font-size: var(--fnt3);
-}
-label[for="fechamento-end-date"] {
-  font-size: var(--fnt3);
-}
-
 .bar-main-text {
   flex: 1;
   padding-right: 8px;
