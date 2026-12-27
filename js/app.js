@@ -2201,7 +2201,7 @@ async function checkAppVersion() {
     if (match && match[1]) {
       const remoteVer = match[1];
       if (localVer && remoteVer !== localVer) {
-        label.innerHTML = `${localVer} <span style="color:var(--cor2);font-weight:600;">→ ${remoteVer}</span>`;
+        label.innerHTML = `${localVer} <span style="color:var(--cor2);">→ ${remoteVer}</span>`;
         updateBtn.classList.remove('hidden'); // Reveal button only when an update exists
       } else {
         label.textContent = `${remoteVer} ✓`;
