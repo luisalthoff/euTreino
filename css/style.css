@@ -60,9 +60,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
   background-color: var(--cor1);
-  /*padding-block-start: calc(1px + env(safe-area-inset-top));
-  padding-block-end: 0.2rem;*/
-  padding-top: 20px;
+  padding-top: 10px;
   padding-inline: 1rem;
   z-index: 10;
 }
@@ -109,8 +107,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 .bottom-nav {
   display: flex;
   background-color: var(--cor1);
-  padding-block-start: 10px;
-  padding-block-end: calc(env(safe-area-inset-bottom));
+  padding-block: 10px;
 }
 
 /* ------------- MODALS ---- */
