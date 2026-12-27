@@ -60,7 +60,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
   background-color: var(--cor1);
-  padding-block-start: calc(1px+env(safe-area-inset-top));
+  padding-block-start: calc(4px+env(safe-area-inset-top));
   padding-block-end: 0.2rem;
   padding-inline: 1rem;
   z-index: 10;
